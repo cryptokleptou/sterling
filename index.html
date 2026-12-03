@@ -384,9 +384,7 @@ return `<tr><td>${esc(pos.symbol)}</td><td>${price(pos.entry)}</td><td>${price(c
 }).join(""):'<tr><td colspan="5">No paper trades yet.</td></tr>';
 }
 
-function openFomo(id){
-  window.open("https://fomo.family/x/solana/"+encodeURIComponent(id),"_blank");
-}
+<button onclick="openFomo('${esc(x.id)}')">TRADE ON FOMO</button>
 
 scan();
 setInterval(scan,30000);
