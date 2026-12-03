@@ -7,7 +7,52 @@
 <title>Sterling Trading AI</title>
 <style>
 :root{--bg:#080d17;--panel:#111b2c;--line:#263750;--text:#edf3ff;--muted:#91a3bd;--green:#55e6a5;--red:#ff737d;--yellow:#ffd16d;--blue:#70caff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,sans-serif}header{padding:23px 5%;background:#101a2b;border-bottom:1px solid var(--line)}h1{margin:0;color:var(--blue);letter-spacing:2px}header p,.muted{color:var(--muted)}main{max-width:1450px;margin:auto;padding:22px}h2{font-size:18px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.panel,.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:9px}.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}button,select{background:#203b5c;color:white;border:1px solid #385477;border-radius:7px;padding:10px;cursor:pointer}button:hover{background:#31577f}.coin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:13px}.coin{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0}.coin-head{display:flex;justify-content:space-between;gap:10px}.symbol{font-size:18px;font-weight:bold}.price{font-size:19px;margin-top:5px}.badge{padding:5px 8px;border-radius:5px;font-size:11px;font-weight:bold;background:#25334a;white-space:nowrap}.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}.blue{color:var(--blue)}.chart{width:100%;height:76px;margin:10px 0;display:block}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{background:#0b1422;padding:9px;border-radius:7px}.metric small{display:block;color:var(--muted);font-size:10px}.metric b{display:block;margin-top:5px}.signal{font-weight:bold;font-size:15px}.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}.level{background:#0b1422;padding:8px 5px;border-radius:6px;overflow:hidden}.level small{display:block;color:var(--muted);font-size:10px}.level b{display:block;font-size:11px;margin-top:5px;overflow-wrap:anywhere}.forecast{margin-top:12px;padding:10px;background:#0b1422;border-radius:8px}.forecast p{margin:5px 0}.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.actions button{font-size:12px}.details{margin-top:12px;color:var(--muted);font-size:12px;line-height:1.6}#status{color:var(--green)}#journal{margin-top:18px}table{width:100%;border-collapse:collapse;min-width:500px}td,th{padding:11px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-size:11px}.table-wrap{overflow-x:auto}.disclaimer{font-size:11px;line-height:1.6;color:var(--muted);margin-top:20px}.buyin{margin-top:11px;padding:11px;background:#10251f;border:1px solid #245541;border-radius:8px}.buyin b{color:var(--green)}@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}main{padding:12px}.coin-grid{grid-template-columns:1fr}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,sans-serif}
+header{padding:23px 5%;background:#101a2b;border-bottom:1px solid var(--line)}
+h1{margin:0;color:var(--blue);letter-spacing:2px}
+header p,.muted{color:var(--muted)}
+main{max-width:1450px;margin:auto;padding:22px}
+h2{font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.panel,.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:25px;margin-top:9px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}
+button,select{background:#203b5c;color:white;border:1px solid #385477;border-radius:7px;padding:10px;cursor:pointer}
+button:hover{background:#31577f}
+.coin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:13px}
+.coin{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0}
+.coin-head{display:flex;justify-content:space-between;gap:10px}
+.symbol{font-size:18px;font-weight:bold}
+.price{font-size:19px;margin-top:5px}
+.badge{padding:5px 8px;border-radius:5px;font-size:11px;font-weight:bold;background:#25334a;white-space:nowrap}
+.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}.blue{color:var(--blue)}
+.signal{font-weight:bold;font-size:15px}
+.chart{width:100%;height:150px;margin:10px 0;display:block;background:#0b1422;border-radius:7px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.metric{background:#0b1422;padding:9px;border-radius:7px}
+.metric small{display:block;color:var(--muted);font-size:10px}
+.metric b{display:block;margin-top:5px}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}
+.level{background:#0b1422;padding:8px 5px;border-radius:6px;overflow:hidden}
+.level small{display:block;color:var(--muted);font-size:10px}
+.level b{display:block;font-size:11px;margin-top:5px;overflow-wrap:anywhere}
+.forecast{margin-top:12px;padding:10px;background:#0b1422;border-radius:8px}
+.forecast p{margin:5px 0}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.actions button{font-size:12px}
+.details{margin-top:12px;color:var(--muted);font-size:12px;line-height:1.6}
+#status{color:var(--green)}
+#journal{margin-top:18px}
+table{width:100%;border-collapse:collapse;min-width:500px}
+td,th{padding:11px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-size:11px}
+.table-wrap{overflow-x:auto}
+.buyin{margin-top:11px;padding:11px;background:#10251f;border:1px solid #245541;border-radius:8px}
+.buyin b{color:var(--green)}
+.disclaimer{font-size:11px;line-height:1.6;color:var(--muted);margin-top:20px}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}main{padding:12px}.coin-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -16,6 +61,7 @@
 <p>Solana Market Intelligence · Scalp + Momentum Engine</p>
 <div id="status">Connecting to market data...</div>
 </header>
+
 <main>
 <section class="stats">
 <div class="stat"><small>COINS ANALYZED</small><strong id="count">0</strong></div>
@@ -45,7 +91,7 @@
 
 <section class="panel" id="journal">
 <h2>Paper trading journal</h2>
-<p class="muted">Simulate entries and exits without risking real money.</p>
+<p class="muted">Simulate entries and exits without risking money.</p>
 <div class="table-wrap">
 <table>
 <thead><tr><th>Token</th><th>Entry</th><th>Current</th><th>Return</th><th>Action</th></tr></thead>
@@ -54,12 +100,20 @@
 </div>
 </section>
 
-<p class="disclaimer">Sterling uses rule-based technical analysis, not a trained predictive AI model. Price projections are experimental extrapolations, not probabilities or guarantees. Market data may be delayed or incomplete. The $50 examples are hypothetical gross values before fees, slippage, taxes, and execution differences. A BUY signal is not a guarantee of a profitable entry. Verify token contracts, liquidity, slippage, and execution independently. Never trade solely from these signals.</p>
+<p class="disclaimer">
+Sterling uses rule-based technical analysis, not a trained predictive AI model.
+Candles are constructed from periodic price snapshots and are not true exchange OHLC data.
+Five-step projections are experimental extrapolations, not probability forecasts.
+The $50 examples are hypothetical gross values before fees, slippage and taxes.
+Verify token contracts, liquidity and execution independently.
+</p>
 </main>
 
 <script>
 const API="https://api.dexscreener.com";
-const MAX_TOKENS=150, BATCH_SIZE=20, BUY_IN=50;
+const MAX_TOKENS=150;
+const BATCH_SIZE=20;
+const BUY_IN=50;
 const history={};
 let market=[],positions=[];
 
@@ -70,19 +124,28 @@ try{
 
 const $=id=>document.getElementById(id);
 const num=x=>Number(x)||0;
-const money=x=>{
+
+function money(x){
  x=num(x);
  if(x>=1e6)return "$"+(x/1e6).toFixed(2)+"M";
  if(x>=1e3)return "$"+(x/1e3).toFixed(1)+"K";
  return "$"+x.toFixed(2);
-};
-const price=x=>{
+}
+
+function price(x){
  x=num(x);
  return x<.0001?x.toExponential(3):"$"+x.toFixed(x<1?6:4);
-};
-const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function ratio(b,s){return b+s?b/(b+s):0;}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
 
 async function fetchJson(url){
  let lastError;
@@ -105,10 +168,35 @@ async function fetchJson(url){
    if(attempt<2)await sleep(700*(attempt+1));
   }
  }
- throw new Error(lastError?.name==="AbortError"?"Request timed out":"Failed to fetch market data. Check connection or try again.");
+ throw new Error(lastError?.name==="AbortError"?"Request timed out":"Failed to fetch market data.");
 }
 
-function ratio(b,s){return b+s?b/(b+s):0;}
+/* Build one-minute snapshot candles */
+function addCandleSnapshot(id,current){
+ const now=Date.now();
+ const minute=Math.floor(now/60000);
+ history[id]??=[];
+ const candles=history[id];
+ let candle=candles[candles.length-1];
+
+ if(!candle||candle.minute!==minute){
+  candle={
+   minute,
+   time:now,
+   open:current,
+   high:current,
+   low:current,
+   close:current
+  };
+  candles.push(candle);
+ }else{
+  candle.high=Math.max(candle.high,current);
+  candle.low=Math.min(candle.low,current);
+  candle.close=current;
+ }
+
+ if(candles.length>60)candles.shift();
+}
 
 function analyze(p){
  const m5=num(p.priceChange?.m5);
@@ -142,14 +230,14 @@ function analyze(p){
  else if(score<45)signal="AVOID";
 
  const id=p.baseToken.address;
- const samples=history[id]||[];
- const recent=samples.slice(-6);
+ const candles=history[id]||[];
+ const recent=candles.slice(-6);
  let slope=0;
 
- if(recent.length>=2&&recent[0].price>0){
-  slope=(recent[recent.length-1].price/recent[0].price-1)/Math.max(1,recent.length-1);
+ if(recent.length>=2&&recent[0].close>0){
+  slope=(recent[recent.length-1].close/recent[0].close-1)/Math.max(1,recent.length-1);
  }
- if(samples.length<3)slope=(m5/100)/10;
+ if(candles.length<3)slope=(m5/100)/10;
  slope=clamp(slope,-.004,.004);
 
  const current=num(p.priceUsd);
@@ -167,8 +255,7 @@ function analyze(p){
 }
 
 async function scan(){
- const status=$("status");
- status.textContent="Scanning up to "+MAX_TOKENS+" Solana tokens...";
+ $("status").textContent="Scanning up to "+MAX_TOKENS+" Solana tokens...";
 
  try{
   const profiles=await fetchJson(API+"/token-profiles/latest/v1");
@@ -188,7 +275,7 @@ async function scan(){
     const data=await fetchJson(API+"/tokens/v1/solana/"+batch.map(encodeURIComponent).join(","));
     if(Array.isArray(data))pairs.push(...data);
    }catch(batchError){
-    console.warn("Skipped token batch",batchError.message);
+    console.warn("Skipped batch:",batchError.message);
    }
    if(i+BATCH_SIZE<addresses.length)await sleep(350);
   }
@@ -201,87 +288,95 @@ async function scan(){
    if(!best.has(id)||num(p.liquidity.usd)>num(best.get(id).liquidity?.usd))best.set(id,p);
   }
 
-  const now=Date.now();
-
   market=[...best.values()].map(p=>{
    const id=p.baseToken.address;
-   history[id]??=[];
-   const samples=history[id];
    const current=num(p.priceUsd);
-
-   if(current>0){
-    samples.push({time:now,price:current});
-    if(samples.length>30)samples.shift();
-   }
-
+   if(current>0)addCandleSnapshot(id,current);
    return analyze(p);
   }).sort((a,b)=>b.score-a.score);
 
   updatePositions();
   render();
 
-  status.textContent="LIVE · "+market.length+" Solana tokens analyzed";
+  $("status").textContent="LIVE · "+market.length+" Solana tokens analyzed";
   $("updated").textContent="Updated "+new Date().toLocaleTimeString();
 
-  if(!market.length)status.textContent="No token price pairs returned. Try refreshing shortly.";
+  if(!market.length)$("status").textContent="No usable token pairs returned. Try refreshing shortly.";
 
  }catch(e){
-  status.textContent="Data error: "+e.message+" · Try refreshing.";
-  $("coins").innerHTML='<div class="panel">Market data could not be loaded. Wait a moment and press REFRESH MARKETS. If this keeps happening, the public data provider may be rate-limiting requests or unavailable.</div>';
+  $("status").textContent="Data error: "+e.message+" · Try refreshing.";
+  $("coins").innerHTML='<div class="panel">Market data could not be loaded. Wait a moment and press REFRESH MARKETS.</div>';
   console.error(e);
  }
 }
 
+/* Draw candlestick chart */
 function drawChart(canvas,item){
  const ctx=canvas.getContext("2d");
  const w=canvas.width=canvas.clientWidth*2;
  const h=canvas.height=canvas.clientHeight*2;
  ctx.clearRect(0,0,w,h);
 
- const samples=(history[item.id]||[]).map(x=>x.price);
+ const candles=history[item.id]||[];
 
- if(samples.length<2){
+ if(!candles.length){
   ctx.fillStyle="#91a3bd";
   ctx.font="22px Arial";
-  ctx.fillText("Collecting price history...",10,55);
+  ctx.fillText("Collecting minute candles...",10,65);
   return;
  }
 
- const all=[...samples];
- let value=all[all.length-1];
- const forecast=[];
+ const visible=candles.slice(-30);
+ const values=visible.flatMap(c=>[c.high,c.low]);
+ let min=Math.min(...values);
+ let max=Math.max(...values);
+ const padding=(max-min)*.12||Math.abs(max)*.001||.000001;
+ min-=padding;
+ max+=padding;
 
- for(let i=1;i<=5;i++){
-  value*=1+item.slope;
-  forecast.push(value);
+ const y=v=>h-((v-min)/(max-min))*h;
+ const slot=w/Math.max(visible.length,1);
+ const bodyWidth=Math.max(3,Math.min(13,slot*.55));
+
+ ctx.strokeStyle="#24344b";
+ ctx.lineWidth=1;
+
+ for(let i=1;i<4;i++){
+  const gy=h*i/4;
+  ctx.beginPath();
+  ctx.moveTo(0,gy);
+  ctx.lineTo(w,gy);
+  ctx.stroke();
  }
 
- const values=[...all,...forecast];
- const min=Math.min(...values)*.997;
- const max=Math.max(...values)*1.003;
- const x=i=>i/(values.length-1)*w;
- const y=v=>h-((v-min)/(max-min||1))*h;
+ visible.forEach((c,i)=>{
+  const x=slot*i+slot/2;
+  const bullish=c.close>=c.open;
+  const color=bullish?"#55e6a5":"#ff737d";
+  const top=Math.min(y(c.open),y(c.close));
+  const bottom=Math.max(y(c.open),y(c.close));
+  const bodyHeight=Math.max(2,bottom-top);
 
- ctx.strokeStyle="#293b53";
- ctx.lineWidth=1;
- ctx.beginPath();
- ctx.moveTo(0,h*.5);
- ctx.lineTo(w,h*.5);
- ctx.stroke();
+  ctx.strokeStyle=color;
+  ctx.fillStyle=color;
+  ctx.lineWidth=2;
 
- ctx.strokeStyle="#70caff";
- ctx.lineWidth=3;
- ctx.beginPath();
- all.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));
- ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x,y(c.high));
+  ctx.lineTo(x,y(c.low));
+  ctx.stroke();
 
- ctx.setLineDash([8,7]);
- ctx.strokeStyle=item.slope>=0?"#55e6a5":"#ff737d";
- ctx.beginPath();
- ctx.moveTo(x(all.length-1),y(all[all.length-1]));
- forecast.forEach((v,i)=>ctx.lineTo(x(all.length+i),y(v)));
- ctx.stroke();
- ctx.setLineDash([]);
+  ctx.fillRect(
+   x-bodyWidth/2,
+   top,
+   bodyWidth,
+   bodyHeight
+  );
+ });
+
+ ctx.fillStyle="#91a3bd";
+ ctx.font="18px Arial";
+ ctx.fillText("1 MIN · "+visible.length+" candles",10,22);
 }
 
 function render(){
@@ -304,7 +399,6 @@ function render(){
   const units=BUY_IN/x.current;
   const stopValue=BUY_IN*(x.stop/x.current);
   const tpValues=x.targets.map(t=>BUY_IN*(t/x.current));
-  const stopLoss=stopValue-BUY_IN;
 
   return `<article class="coin">
    <div class="coin-head">
@@ -331,9 +425,9 @@ function render(){
 
    <div class="forecast">
     <b class="blue">5-step price projection</b>
-    <p>Estimated path: ${price(x.current)} → ${price(forecast)}</p>
+    <p>${price(x.current)} → ${price(forecast)}</p>
     <p class="${move>=0?"green":"red"}">${move>=0?"+":""}${move.toFixed(2)}% projected movement</p>
-    <p class="muted">Trend extrapolation only, not a probability or reliable forecast. ${history[x.id]?.length>=3?"Based on locally observed samples.":"Insufficient local history; using recent price change."}</p>
+    <p class="muted">Experimental trend extrapolation, not a probability forecast.</p>
    </div>
 
    <div class="levels">
@@ -347,16 +441,16 @@ function render(){
     <b>$50 HYPOTHETICAL BUY-IN</b>
     <div class="details">
      Approx. tokens: ${units.toLocaleString("en-US",{maximumFractionDigits:2})}<br>
-     At estimated stop: <span class="red">${money(stopValue)} (${money(stopLoss)} gross)</span><br>
-     At TP1: <span class="green">${money(tpValues[0])} (+${money(tpValues[0]-BUY_IN)})</span> ·
+     At estimated stop: <span class="red">${money(stopValue)} (${money(stopValue-BUY_IN)} gross)</span><br>
+     TP1: <span class="green">${money(tpValues[0])} (+${money(tpValues[0]-BUY_IN)})</span> ·
      TP2: <span class="green">${money(tpValues[1])} (+${money(tpValues[1]-BUY_IN)})</span> ·
      TP3: <span class="green">${money(tpValues[2])} (+${money(tpValues[2]-BUY_IN)})</span>
     </div>
    </div>
 
    <div class="details">
-    Scalp score: ${x.scalpScore}/100 · Momentum score: ${x.momentumScore}/100<br>
-    1H change: ${x.h1.toFixed(2)}% · 1H buy ratio: ${(x.br1*100).toFixed(0)}% · Volume pace: ${x.pace.toFixed(2)}x<br>
+    Scalp: ${x.scalpScore}/100 · Momentum: ${x.momentumScore}/100<br>
+    1H change: ${x.h1.toFixed(2)}% · 1H buy ratio: ${(x.br1*100).toFixed(0)}%<br>
     Contract: ${esc(x.id.slice(0,8))}...${esc(x.id.slice(-6))}
    </div>
 
@@ -425,12 +519,13 @@ function renderPositions(){
    const x=market.find(a=>a.id===pos.id);
    const current=x?.current||pos.current||pos.entry;
    const change=(current/pos.entry-1)*100;
+   const amount=pos.amount||BUY_IN;
 
    return `<tr>
     <td>${esc(pos.symbol)}</td>
     <td>${price(pos.entry)}</td>
     <td>${price(current)}</td>
-    <td class="${change>=0?"green":"red"}">${change>=0?"+":""}${change.toFixed(2)}% · ${money((pos.amount||BUY_IN)*(1+change/100)-(pos.amount||BUY_IN))}</td>
+    <td class="${change>=0?"green":"red"}">${change>=0?"+":""}${change.toFixed(2)}% · ${money(amount*(1+change/100)-amount)}</td>
     <td><button onclick="paperSell('${esc(pos.id)}')">CLOSE PAPER TRADE</button></td>
    </tr>`;
   }).join("")
