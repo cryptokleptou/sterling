@@ -27,9 +27,12 @@ button:hover{background:#31577f}
 .symbol{font-size:18px;font-weight:bold}
 .price{font-size:19px;margin-top:5px}
 .badge{padding:5px 8px;border-radius:5px;font-size:11px;font-weight:bold;background:#25334a;white-space:nowrap}
-.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}.blue{color:var(--blue)}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.yellow{color:var(--yellow)}
+.blue{color:var(--blue)}
 .signal{font-weight:bold;font-size:15px}
-.chart{width:100%;height:150px;margin:10px 0;display:block;background:#0b1422;border-radius:7px}
+.chart{width:100%;height:155px;margin:10px 0;display:block;background:#0b1422;border-radius:7px}
 .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .metric{background:#0b1422;padding:9px;border-radius:7px}
 .metric small{display:block;color:var(--muted);font-size:10px}
@@ -52,7 +55,11 @@ th{color:var(--muted);font-size:11px}
 .buyin{margin-top:11px;padding:11px;background:#10251f;border:1px solid #245541;border-radius:8px}
 .buyin b{color:var(--green)}
 .disclaimer{font-size:11px;line-height:1.6;color:var(--muted);margin-top:20px}
-@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}main{padding:12px}.coin-grid{grid-template-columns:1fr}}
+@media(max-width:650px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ main{padding:12px}
+ .coin-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -94,15 +101,19 @@ th{color:var(--muted);font-size:11px}
 <p class="muted">Simulate entries and exits without risking money.</p>
 <div class="table-wrap">
 <table>
-<thead><tr><th>Token</th><th>Entry</th><th>Current</th><th>Return</th><th>Action</th></tr></thead>
-<tbody id="positions"><tr><td colspan="5">No paper trades yet.</td></tr></tbody>
+<thead>
+<tr><th>Token</th><th>Entry</th><th>Current</th><th>Return</th><th>Action</th></tr>
+</thead>
+<tbody id="positions">
+<tr><td colspan="5">No paper trades yet.</td></tr>
+</tbody>
 </table>
 </div>
 </section>
 
 <p class="disclaimer">
 Sterling uses rule-based technical analysis, not a trained predictive AI model.
-Candles are constructed from periodic price snapshots and are not true exchange OHLC data.
+Candles are built from periodic price snapshots, not exchange-provided historical OHLC data.
 Five-step projections are experimental extrapolations, not probability forecasts.
 The $50 examples are hypothetical gross values before fees, slippage and taxes.
 Verify token contracts, liquidity and execution independently.
@@ -115,46 +126,69 @@ const MAX_TOKENS=150;
 const BATCH_SIZE=20;
 const BUY_IN=50;
 const history={};
-let market=[],positions=[];
+
+let market=[];
+let positions=[];
 
 try{
  positions=JSON.parse(localStorage.getItem("sterling_positions")||"[]");
  if(!Array.isArray(positions))positions=[];
-}catch(e){positions=[];}
+}catch(e){
+ positions=[];
+}
 
 const $=id=>document.getElementById(id);
 const num=x=>Number(x)||0;
 
 function money(x){
  x=num(x);
- if(x>=1e6)return "$"+(x/1e6).toFixed(2)+"M";
- if(x>=1e3)return "$"+(x/1e3).toFixed(1)+"K";
+ if(x>=1000000)return "$"+(x/1000000).toFixed(2)+"M";
+ if(x>=1000)return "$"+(x/1000).toFixed(1)+"K";
  return "$"+x.toFixed(2);
 }
 
 function price(x){
  x=num(x);
- return x<.0001?x.toExponential(3):"$"+x.toFixed(x<1?6:4);
+ return x<0.0001?x.toExponential(3):"$"+x.toFixed(x<1?6:4);
 }
 
-function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
-function ratio(b,s){return b+s?b/(b+s):0;}
-function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function clamp(x,a,b){
+ return Math.max(a,Math.min(b,x));
+}
+
+function ratio(b,s){
+ return b+s?b/(b+s):0;
+}
+
+function sleep(ms){
+ return new Promise(resolve=>setTimeout(resolve,ms));
+}
 
 function esc(s){
  return String(s??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
  }[c]));
 }
 
 async function fetchJson(url){
  let lastError;
+
  for(let attempt=0;attempt<3;attempt++){
   try{
    const controller=new AbortController();
    const timer=setTimeout(()=>controller.abort(),15000);
-   const response=await fetch(url,{signal:controller.signal,cache:"no-store"});
+
+   const response=await fetch(url,{
+    signal:controller.signal,
+    cache:"no-store"
+   });
+
    clearTimeout(timer);
+
    if(!response.ok){
     if(response.status===429||response.status>=500){
      await sleep(700*(attempt+1));
@@ -162,250 +196,472 @@ async function fetchJson(url){
     }
     throw new Error("HTTP "+response.status);
    }
+
    return await response.json();
+
   }catch(err){
    lastError=err;
    if(attempt<2)await sleep(700*(attempt+1));
   }
  }
- throw new Error(lastError?.name==="AbortError"?"Request timed out":"Failed to fetch market data.");
+
+ throw new Error(
+  lastError?.name==="AbortError"
+  ?"Request timed out"
+  :"Failed to fetch market data."
+ );
 }
 
-/* Build one-minute snapshot candles */
+/* ONE-MINUTE SNAPSHOT CANDLE CREATION */
 function addCandleSnapshot(id,current){
  const now=Date.now();
  const minute=Math.floor(now/60000);
+
  history[id]??=[];
  const candles=history[id];
  let candle=candles[candles.length-1];
 
  if(!candle||candle.minute!==minute){
+
+  const previousClose=candle
+   ?candle.close
+   :current;
+
   candle={
-   minute,
+   minute:minute,
    time:now,
-   open:current,
-   high:current,
-   low:current,
+   open:previousClose,
+   high:Math.max(previousClose,current),
+   low:Math.min(previousClose,current),
    close:current
   };
+
   candles.push(candle);
+
  }else{
+
   candle.high=Math.max(candle.high,current);
   candle.low=Math.min(candle.low,current);
   candle.close=current;
+
  }
 
  if(candles.length>60)candles.shift();
 }
 
+/* SCORING ENGINE */
 function analyze(p){
  const m5=num(p.priceChange?.m5);
  const h1=num(p.priceChange?.h1);
+
  const v5=num(p.volume?.m5);
  const v1=num(p.volume?.h1);
+
  const b5=num(p.txns?.m5?.buys);
  const s5=num(p.txns?.m5?.sells);
+
  const b1=num(p.txns?.h1?.buys);
  const s1=num(p.txns?.h1?.sells);
+
  const l=num(p.liquidity?.usd);
- const t5=b5+s5,t1=b1+s1;
- const br5=ratio(b5,s5),br1=ratio(b1,s1);
+
+ const t5=b5+s5;
+ const t1=b1+s1;
+
+ const br5=ratio(b5,s5);
+ const br1=ratio(b1,s1);
+
  const pace=v1>0?v5*12/v1:0;
 
  const scalpScore=Math.round(clamp(
-  (m5>0?20:0)+clamp(br5*25,0,25)+clamp(pace*12,0,24)+clamp(t5*1.2,0,16)+clamp(l/2500,0,15),0,100
+  (m5>0?20:0)+
+  clamp(br5*25,0,25)+
+  clamp(pace*12,0,24)+
+  clamp(t5*1.2,0,16)+
+  clamp(l/2500,0,15),
+  0,100
  ));
 
  const momentumScore=Math.round(clamp(
-  (h1>0?22:0)+(m5>0?15:0)+clamp(br1*22,0,22)+clamp(t1/3,0,16)+clamp(l/2500,0,15)+clamp(h1*1.5,0,10),0,100
+  (h1>0?22:0)+
+  (m5>0?15:0)+
+  clamp(br1*22,0,22)+
+  clamp(t1/3,0,16)+
+  clamp(l/2500,0,15)+
+  clamp(h1*1.5,0,10),
+  0,100
  ));
 
- const strategy=scalpScore>=momentumScore?"SCALP":"MOMENTUM";
+ const strategy=scalpScore>=momentumScore
+  ?"SCALP"
+  :"MOMENTUM";
+
  const score=Math.max(scalpScore,momentumScore);
  let signal="WAIT";
 
- if(l<5000||t5<3)signal="AVOID";
- else if(strategy==="SCALP"&&scalpScore>=75&&m5>.3&&br5>=.60&&t5>=10&&l>=15000)signal="BUY";
- else if(strategy==="MOMENTUM"&&momentumScore>=75&&h1>1&&m5>0&&br1>=.53&&l>=25000)signal="BUY";
- else if(score<45)signal="AVOID";
+ if(l<5000||t5<3){
+  signal="AVOID";
+ }else if(
+  strategy==="SCALP"&&
+  scalpScore>=75&&
+  m5>0.3&&
+  br5>=0.60&&
+  t5>=10&&
+  l>=15000
+ ){
+  signal="BUY";
+ }else if(
+  strategy==="MOMENTUM"&&
+  momentumScore>=75&&
+  h1>1&&
+  m5>0&&
+  br1>=0.53&&
+  l>=25000
+ ){
+  signal="BUY";
+ }else if(score<45){
+  signal="AVOID";
+ }
 
  const id=p.baseToken.address;
  const candles=history[id]||[];
  const recent=candles.slice(-6);
+
  let slope=0;
 
  if(recent.length>=2&&recent[0].close>0){
-  slope=(recent[recent.length-1].close/recent[0].close-1)/Math.max(1,recent.length-1);
+  slope=(
+   recent[recent.length-1].close/recent[0].close-1
+  )/Math.max(1,recent.length-1);
  }
- if(candles.length<3)slope=(m5/100)/10;
- slope=clamp(slope,-.004,.004);
+
+ if(candles.length<3){
+  slope=(m5/100)/10;
+ }
+
+ slope=clamp(slope,-0.004,0.004);
 
  const current=num(p.priceUsd);
- const risk=clamp(strategy==="SCALP"?Math.max(1.5,Math.abs(m5)*.45):Math.max(2.5,Math.abs(h1)*.35),1.5,6);
+
+ const risk=clamp(
+  strategy==="SCALP"
+   ?Math.max(1.5,Math.abs(m5)*0.45)
+   :Math.max(2.5,Math.abs(h1)*0.35),
+  1.5,6
+ );
+
  const stop=current*(1-risk/100);
- const targets=[1.5,2.5,4].map(r=>current*(1+r*risk/100));
+
+ const targets=[1.5,2.5,4].map(
+  r=>current*(1+r*risk/100)
+ );
+
  const existing=positions.find(x=>x.id===id);
 
  if(existing&&signal!=="AVOID"){
   const change=(current/existing.entry-1)*100;
-  if(change<=-risk||((m5< -1)&&(br5<.4)))signal="SELL";
+
+  if(change<=-risk||((m5< -1)&&(br5<0.4))){
+   signal="SELL";
+  }
  }
 
- return {p,id,m5,h1,v5,v1,b5,s5,b1,s1,l,t5,t1,br5,br1,pace,scalpScore,momentumScore,strategy,score,signal,current,stop,targets,slope,risk};
+ return {
+  p,id,m5,h1,v5,v1,b5,s5,b1,s1,l,
+  t5,t1,br5,br1,pace,
+  scalpScore,momentumScore,
+  strategy,score,signal,
+  current,stop,targets,slope,risk
+ };
 }
 
+/* MARKET SCANNER */
 async function scan(){
- $("status").textContent="Scanning up to "+MAX_TOKENS+" Solana tokens...";
+ $("status").textContent=
+  "Scanning up to "+MAX_TOKENS+" Solana tokens...";
 
  try{
-  const profiles=await fetchJson(API+"/token-profiles/latest/v1");
-  if(!Array.isArray(profiles))throw new Error("Unexpected token discovery response");
+  const profiles=await fetchJson(
+   API+"/token-profiles/latest/v1"
+  );
+
+  if(!Array.isArray(profiles)){
+   throw new Error("Unexpected token discovery response");
+  }
 
   const addresses=[...new Set(
-   profiles.filter(x=>x.chainId==="solana"&&x.tokenAddress).map(x=>x.tokenAddress)
+   profiles
+    .filter(x=>x.chainId==="solana"&&x.tokenAddress)
+    .map(x=>x.tokenAddress)
   )].slice(0,MAX_TOKENS);
 
-  if(!addresses.length)throw new Error("No Solana token profiles returned");
+  if(!addresses.length){
+   throw new Error("No Solana token profiles returned");
+  }
 
   let pairs=[];
 
   for(let i=0;i<addresses.length;i+=BATCH_SIZE){
    const batch=addresses.slice(i,i+BATCH_SIZE);
+
    try{
-    const data=await fetchJson(API+"/tokens/v1/solana/"+batch.map(encodeURIComponent).join(","));
-    if(Array.isArray(data))pairs.push(...data);
+    const data=await fetchJson(
+     API+"/tokens/v1/solana/"+
+     batch.map(encodeURIComponent).join(",")
+    );
+
+    if(Array.isArray(data)){
+     pairs.push(...data);
+    }
+
    }catch(batchError){
     console.warn("Skipped batch:",batchError.message);
    }
-   if(i+BATCH_SIZE<addresses.length)await sleep(350);
+
+   if(i+BATCH_SIZE<addresses.length){
+    await sleep(350);
+   }
   }
 
   const best=new Map();
 
   for(const p of pairs){
-   if(!p.baseToken||!p.baseToken.address||!p.liquidity||!p.priceUsd)continue;
+   if(
+    !p.baseToken||
+    !p.baseToken.address||
+    !p.liquidity||
+    !p.priceUsd
+   )continue;
+
    const id=p.baseToken.address;
-   if(!best.has(id)||num(p.liquidity.usd)>num(best.get(id).liquidity?.usd))best.set(id,p);
+
+   if(
+    !best.has(id)||
+    num(p.liquidity.usd)>
+    num(best.get(id).liquidity?.usd)
+   ){
+    best.set(id,p);
+   }
   }
 
   market=[...best.values()].map(p=>{
    const id=p.baseToken.address;
    const current=num(p.priceUsd);
-   if(current>0)addCandleSnapshot(id,current);
+
+   if(current>0){
+    addCandleSnapshot(id,current);
+   }
+
    return analyze(p);
   }).sort((a,b)=>b.score-a.score);
 
   updatePositions();
   render();
 
-  $("status").textContent="LIVE · "+market.length+" Solana tokens analyzed";
-  $("updated").textContent="Updated "+new Date().toLocaleTimeString();
+  $("status").textContent=
+   "LIVE · "+market.length+" Solana tokens analyzed";
 
-  if(!market.length)$("status").textContent="No usable token pairs returned. Try refreshing shortly.";
+  $("updated").textContent=
+   "Updated "+new Date().toLocaleTimeString();
+
+  if(!market.length){
+   $("status").textContent=
+    "No usable token pairs returned. Try refreshing shortly.";
+  }
 
  }catch(e){
-  $("status").textContent="Data error: "+e.message+" · Try refreshing.";
-  $("coins").innerHTML='<div class="panel">Market data could not be loaded. Wait a moment and press REFRESH MARKETS.</div>';
+  $("status").textContent=
+   "Data error: "+e.message+" · Try refreshing.";
+
+  $("coins").innerHTML=
+   '<div class="panel">Market data could not be loaded. Wait a moment and press REFRESH MARKETS.</div>';
+
   console.error(e);
  }
 }
 
-/* Draw candlestick chart */
+/* CANDLESTICK DRAWING ENGINE */
 function drawChart(canvas,item){
  const ctx=canvas.getContext("2d");
+
  const w=canvas.width=canvas.clientWidth*2;
  const h=canvas.height=canvas.clientHeight*2;
+
  ctx.clearRect(0,0,w,h);
 
- const candles=history[item.id]||[];
+ const candles=(history[item.id]||[]).slice(-30);
 
  if(!candles.length){
   ctx.fillStyle="#91a3bd";
   ctx.font="22px Arial";
-  ctx.fillText("Collecting minute candles...",10,65);
+  ctx.fillText("Collecting candles...",10,65);
   return;
  }
 
- const visible=candles.slice(-30);
- const values=visible.flatMap(c=>[c.high,c.low]);
+ const values=candles.flatMap(c=>[
+  c.high,
+  c.low
+ ]);
+
  let min=Math.min(...values);
  let max=Math.max(...values);
- const padding=(max-min)*.12||Math.abs(max)*.001||.000001;
+
+ const padding=
+  (max-min)*0.15||
+  Math.abs(max)*0.002||
+  0.000001;
+
  min-=padding;
  max+=padding;
 
- const y=v=>h-((v-min)/(max-min))*h;
- const slot=w/Math.max(visible.length,1);
- const bodyWidth=Math.max(3,Math.min(13,slot*.55));
+ const y=v=>
+  h-((v-min)/(max-min))*h;
 
- ctx.strokeStyle="#24344b";
+ const slot=w/candles.length;
+
+ const bodyWidth=Math.max(
+  5,
+  Math.min(18,slot*0.65)
+ );
+
+ /* Background grid */
+ ctx.strokeStyle="#263750";
  ctx.lineWidth=1;
 
  for(let i=1;i<4;i++){
   const gy=h*i/4;
+
   ctx.beginPath();
   ctx.moveTo(0,gy);
   ctx.lineTo(w,gy);
   ctx.stroke();
  }
 
- visible.forEach((c,i)=>{
+ /* Draw every candle */
+ candles.forEach((c,i)=>{
   const x=slot*i+slot/2;
-  const bullish=c.close>=c.open;
-  const color=bullish?"#55e6a5":"#ff737d";
-  const top=Math.min(y(c.open),y(c.close));
-  const bottom=Math.max(y(c.open),y(c.close));
-  const bodyHeight=Math.max(2,bottom-top);
 
+  const bullish=c.close>=c.open;
+
+  const color=bullish
+   ?"#55e6a5"
+   :"#ff555f";
+
+  const openY=y(c.open);
+  const closeY=y(c.close);
+  const highY=y(c.high);
+  const lowY=y(c.low);
+
+  const bodyTop=Math.min(openY,closeY);
+
+  const bodyHeight=Math.max(
+   3,
+   Math.abs(closeY-openY)
+  );
+
+  /* Candle wick */
   ctx.strokeStyle=color;
-  ctx.fillStyle=color;
-  ctx.lineWidth=2;
+  ctx.lineWidth=3;
 
   ctx.beginPath();
-  ctx.moveTo(x,y(c.high));
-  ctx.lineTo(x,y(c.low));
+  ctx.moveTo(x,highY);
+  ctx.lineTo(x,lowY);
   ctx.stroke();
+
+  /* Solid candle body */
+  ctx.fillStyle=color;
 
   ctx.fillRect(
    x-bodyWidth/2,
-   top,
+   bodyTop,
+   bodyWidth,
+   bodyHeight
+  );
+
+  /* Candle border */
+  ctx.strokeStyle=color;
+  ctx.lineWidth=1;
+
+  ctx.strokeRect(
+   x-bodyWidth/2,
+   bodyTop,
    bodyWidth,
    bodyHeight
   );
  });
 
  ctx.fillStyle="#91a3bd";
- ctx.font="18px Arial";
- ctx.fillText("1 MIN · "+visible.length+" candles",10,22);
+ ctx.font="20px Arial";
+
+ ctx.fillText(
+  "1 MINUTE CANDLES · "+candles.length,
+  10,23
+ );
 }
 
+/* DISPLAY COINS */
 function render(){
  const filter=$("filter").value;
 
  const shown=market.filter(x=>
   filter==="ALL"||
-  (filter==="SCALP"||filter==="MOMENTUM"?x.strategy===filter:x.signal===filter)
+  (
+   filter==="SCALP"||filter==="MOMENTUM"
+    ?x.strategy===filter
+    :x.signal===filter
+  )
  );
 
  $("count").textContent=market.length;
- $("buys").textContent=market.filter(x=>x.signal==="BUY").length;
- $("scalps").textContent=market.filter(x=>x.strategy==="SCALP"&&x.signal==="BUY").length;
- $("momenta").textContent=market.filter(x=>x.strategy==="MOMENTUM"&&x.signal==="BUY").length;
+
+ $("buys").textContent=
+  market.filter(x=>x.signal==="BUY").length;
+
+ $("scalps").textContent=
+  market.filter(x=>
+   x.strategy==="SCALP"&&x.signal==="BUY"
+  ).length;
+
+ $("momenta").textContent=
+  market.filter(x=>
+   x.strategy==="MOMENTUM"&&x.signal==="BUY"
+  ).length;
 
  $("coins").innerHTML=shown.map(x=>{
-  const signalClass=x.signal==="BUY"?"green":x.signal==="SELL"||x.signal==="AVOID"?"red":"yellow";
-  const forecast=x.current*Math.pow(1+x.slope,5);
-  const move=(forecast/x.current-1)*100;
-  const units=BUY_IN/x.current;
-  const stopValue=BUY_IN*(x.stop/x.current);
-  const tpValues=x.targets.map(t=>BUY_IN*(t/x.current));
+  const signalClass=
+   x.signal==="BUY"
+    ?"green"
+    :x.signal==="SELL"||x.signal==="AVOID"
+     ?"red"
+     :"yellow";
 
-  return `<article class="coin">
+  const forecast=
+   x.current*Math.pow(1+x.slope,5);
+
+  const move=
+   (forecast/x.current-1)*100;
+
+  const units=BUY_IN/x.current;
+
+  const stopValue=
+   BUY_IN*(x.stop/x.current);
+
+  const tpValues=x.targets.map(
+   t=>BUY_IN*(t/x.current)
+  );
+
+  return `
+  <article class="coin">
+
    <div class="coin-head">
     <div>
-     <div class="symbol">${esc(x.p.baseToken.symbol)} <span class="muted">/ ${esc(x.p.baseToken.name)}</span></div>
+     <div class="symbol">
+      ${esc(x.p.baseToken.symbol)}
+      <span class="muted">/ ${esc(x.p.baseToken.name)}</span>
+     </div>
      <div class="price">${price(x.current)}</div>
     </div>
+
     <div style="text-align:right">
      <span class="badge">${x.strategy}</span><br>
      <span class="${signalClass} signal">${x.signal}</span>
@@ -415,51 +671,123 @@ function render(){
    <canvas class="chart" id="chart-${esc(x.id)}"></canvas>
 
    <div class="metrics">
-    <div class="metric"><small>STRATEGY SCORE</small><b>${x.score}/100</b></div>
-    <div class="metric"><small>5M PRICE CHANGE</small><b class="${x.m5>=0?"green":"red"}">${x.m5.toFixed(2)}%</b></div>
-    <div class="metric"><small>LIQUIDITY</small><b>${money(x.l)}</b></div>
-    <div class="metric"><small>5M BUY RATIO</small><b>${(x.br5*100).toFixed(0)}%</b></div>
-    <div class="metric"><small>5M VOLUME</small><b>${money(x.v5)}</b></div>
-    <div class="metric"><small>5M TRADES</small><b>${x.t5}</b></div>
+    <div class="metric">
+     <small>STRATEGY SCORE</small>
+     <b>${x.score}/100</b>
+    </div>
+    <div class="metric">
+     <small>5M PRICE CHANGE</small>
+     <b class="${x.m5>=0?"green":"red"}">${x.m5.toFixed(2)}%</b>
+    </div>
+    <div class="metric">
+     <small>LIQUIDITY</small>
+     <b>${money(x.l)}</b>
+    </div>
+    <div class="metric">
+     <small>5M BUY RATIO</small>
+     <b>${(x.br5*100).toFixed(0)}%</b>
+    </div>
+    <div class="metric">
+     <small>5M VOLUME</small>
+     <b>${money(x.v5)}</b>
+    </div>
+    <div class="metric">
+     <small>5M TRADES</small>
+     <b>${x.t5}</b>
+    </div>
    </div>
 
    <div class="forecast">
     <b class="blue">5-step price projection</b>
     <p>${price(x.current)} → ${price(forecast)}</p>
-    <p class="${move>=0?"green":"red"}">${move>=0?"+":""}${move.toFixed(2)}% projected movement</p>
-    <p class="muted">Experimental trend extrapolation, not a probability forecast.</p>
+    <p class="${move>=0?"green":"red"}">
+     ${move>=0?"+":""}${move.toFixed(2)}% projected movement
+    </p>
+    <p class="muted">
+     Experimental trend extrapolation, not a probability forecast.
+    </p>
    </div>
 
    <div class="levels">
-    <div class="level"><small>ENTRY REF.</small><b>${price(x.current)}</b></div>
-    <div class="level"><small>STOP EST.</small><b class="red">${price(x.stop)}</b></div>
-    <div class="level"><small>TAKE PROFIT 1</small><b class="green">${price(x.targets[0])}</b></div>
-    <div class="level"><small>TAKE PROFIT 2 / 3</small><b class="green">${price(x.targets[1])} / ${price(x.targets[2])}</b></div>
+    <div class="level">
+     <small>ENTRY REF.</small>
+     <b>${price(x.current)}</b>
+    </div>
+    <div class="level">
+     <small>STOP EST.</small>
+     <b class="red">${price(x.stop)}</b>
+    </div>
+    <div class="level">
+     <small>TAKE PROFIT 1</small>
+     <b class="green">${price(x.targets[0])}</b>
+    </div>
+    <div class="level">
+     <small>TAKE PROFIT 2 / 3</small>
+     <b class="green">
+      ${price(x.targets[1])} / ${price(x.targets[2])}
+     </b>
+    </div>
    </div>
 
    <div class="buyin">
     <b>$50 HYPOTHETICAL BUY-IN</b>
     <div class="details">
-     Approx. tokens: ${units.toLocaleString("en-US",{maximumFractionDigits:2})}<br>
-     At estimated stop: <span class="red">${money(stopValue)} (${money(stopValue-BUY_IN)} gross)</span><br>
-     TP1: <span class="green">${money(tpValues[0])} (+${money(tpValues[0]-BUY_IN)})</span> ·
-     TP2: <span class="green">${money(tpValues[1])} (+${money(tpValues[1]-BUY_IN)})</span> ·
-     TP3: <span class="green">${money(tpValues[2])} (+${money(tpValues[2]-BUY_IN)})</span>
+     Approx. tokens:
+     ${units.toLocaleString("en-US",{maximumFractionDigits:2})}
+     <br>
+
+     At estimated stop:
+     <span class="red">
+      ${money(stopValue)}
+      (${money(stopValue-BUY_IN)} gross)
+     </span>
+     <br>
+
+     TP1:
+     <span class="green">
+      ${money(tpValues[0])}
+      (+${money(tpValues[0]-BUY_IN)})
+     </span>
+     ·
+
+     TP2:
+     <span class="green">
+      ${money(tpValues[1])}
+      (+${money(tpValues[1]-BUY_IN)})
+     </span>
+     ·
+
+     TP3:
+     <span class="green">
+      ${money(tpValues[2])}
+      (+${money(tpValues[2]-BUY_IN)})
+     </span>
     </div>
    </div>
 
    <div class="details">
-    Scalp: ${x.scalpScore}/100 · Momentum: ${x.momentumScore}/100<br>
-    1H change: ${x.h1.toFixed(2)}% · 1H buy ratio: ${(x.br1*100).toFixed(0)}%<br>
-    Contract: ${esc(x.id.slice(0,8))}...${esc(x.id.slice(-6))}
+    Scalp: ${x.scalpScore}/100 · Momentum: ${x.momentumScore}/100
+    <br>
+    1H change: ${x.h1.toFixed(2)}% ·
+    1H buy ratio: ${(x.br1*100).toFixed(0)}%
+    <br>
+    Contract:
+    ${esc(x.id.slice(0,8))}...${esc(x.id.slice(-6))}
    </div>
 
    <div class="actions">
-    <button onclick="paperBuy('${esc(x.id)}')">PAPER BUY $50</button>
-    <button onclick="openFomo('${esc(x.id)}')">TRADE ON FOMO</button>
+    <button onclick="paperBuy('${esc(x.id)}')">
+     PAPER BUY $50
+    </button>
+
+    <button onclick="openFomo('${esc(x.id)}')">
+     TRADE ON FOMO
+    </button>
    </div>
+
   </article>`;
- }).join("")||'<div class="panel">No tokens match this filter right now.</div>';
+ }).join("")||
+ '<div class="panel">No tokens match this filter right now.</div>';
 
  shown.forEach(x=>{
   const canvas=$("chart-"+x.id);
@@ -469,6 +797,7 @@ function render(){
  renderPositions();
 }
 
+/* PAPER TRADING */
 function paperBuy(id){
  const x=market.find(a=>a.id===id);
  if(!x)return;
@@ -499,39 +828,60 @@ function paperSell(id){
 function updatePositions(){
  positions=positions.map(pos=>{
   const x=market.find(a=>a.id===pos.id);
+
   if(x)pos.current=x.current;
+
   return pos;
  });
+
  savePositions();
 }
 
 function savePositions(){
  try{
-  localStorage.setItem("sterling_positions",JSON.stringify(positions));
+  localStorage.setItem(
+   "sterling_positions",
+   JSON.stringify(positions)
+  );
  }catch(e){
   console.warn("Could not save paper journal",e);
  }
 }
 
 function renderPositions(){
- $("positions").innerHTML=positions.length?
-  positions.map(pos=>{
+ $("positions").innerHTML=positions.length
+ ?positions.map(pos=>{
    const x=market.find(a=>a.id===pos.id);
-   const current=x?.current||pos.current||pos.entry;
-   const change=(current/pos.entry-1)*100;
+
+   const current=
+    x?.current||pos.current||pos.entry;
+
+   const change=
+    (current/pos.entry-1)*100;
+
    const amount=pos.amount||BUY_IN;
 
-   return `<tr>
+   return `
+   <tr>
     <td>${esc(pos.symbol)}</td>
     <td>${price(pos.entry)}</td>
     <td>${price(current)}</td>
-    <td class="${change>=0?"green":"red"}">${change>=0?"+":""}${change.toFixed(2)}% · ${money(amount*(1+change/100)-amount)}</td>
-    <td><button onclick="paperSell('${esc(pos.id)}')">CLOSE PAPER TRADE</button></td>
+    <td class="${change>=0?"green":"red"}">
+     ${change>=0?"+":""}${change.toFixed(2)}%
+     ·
+     ${money(amount*(1+change/100)-amount)}
+    </td>
+    <td>
+     <button onclick="paperSell('${esc(pos.id)}')">
+      CLOSE PAPER TRADE
+     </button>
+    </td>
    </tr>`;
   }).join("")
-  :'<tr><td colspan="5">No paper trades yet.</td></tr>';
+ :'<tr><td colspan="5">No paper trades yet.</td></tr>';
 }
 
+/* FOMO TOKEN LINK */
 function openFomo(id){
  window.open(
   "https://fomo.family/x/solana/"+encodeURIComponent(id),
@@ -540,6 +890,7 @@ function openFomo(id){
  );
 }
 
+/* START AND REFRESH EVERY MINUTE */
 scan();
 setInterval(scan,60000);
 </script>
