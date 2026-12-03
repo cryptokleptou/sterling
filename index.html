@@ -332,7 +332,7 @@ Contract: ${esc(x.id.slice(0,8))}...${esc(x.id.slice(-6))}
 </div>
 <div class="actions">
 <button onclick="paperBuy('${esc(x.id)}')">PAPER BUY</button>
-<button onclick="openDex('${esc(x.id)}')">VIEW TOKEN</button>
+<button onclick="openFomo('${esc(x.id)}')">TRADE ON FOMO</button>
 </div>
 </article>`;
 }).join("")||'<div class="panel">No tokens match this filter right now.</div>';
@@ -384,8 +384,8 @@ return `<tr><td>${esc(pos.symbol)}</td><td>${price(pos.entry)}</td><td>${price(c
 }).join(""):'<tr><td colspan="5">No paper trades yet.</td></tr>';
 }
 
-function openDex(id){
-window.open("https://dexscreener.com/solana/"+encodeURIComponent(id),"_blank");
+function openFomo(id){
+  window.open("https://fomo.family/x/solana/"+encodeURIComponent(id),"_blank");
 }
 
 scan();
