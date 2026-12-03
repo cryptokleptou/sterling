@@ -1,755 +1,2149 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sterling Trading AI</title>
+
 <style>
-:root{--bg:#080d17;--panel:#111b2c;--line:#263750;--text:#edf3ff;--muted:#91a3bd;--green:#55e6a5;--red:#ff737d;--yellow:#ffd16d;--blue:#70caff}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,sans-serif}
-header{padding:23px 5%;background:#101a2b;border-bottom:1px solid var(--line)}
-h1{margin:0;color:var(--blue);letter-spacing:2px}
-header p,.muted{color:var(--muted)}
-main{max-width:1450px;margin:auto;padding:22px}
-h2{font-size:18px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.panel,.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-.stat small{color:var(--muted)}
-.stat strong{display:block;font-size:25px;margin-top:9px}
-.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}
-button,select{background:#203b5c;color:white;border:1px solid #385477;border-radius:7px;padding:10px;cursor:pointer}
-button:hover{background:#31577f}
-.coin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:13px}
-.coin{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0}
-.coin-head{display:flex;justify-content:space-between;gap:10px}
-.symbol{font-size:18px;font-weight:bold}
-.price{font-size:19px;margin-top:5px}
-.badge{padding:5px 8px;border-radius:5px;font-size:11px;font-weight:bold;background:#25334a;white-space:nowrap}
-.green{color:var(--green)}
-.red{color:var(--red)}
-.yellow{color:var(--yellow)}
-.blue{color:var(--blue)}
-.signal{font-weight:bold;font-size:15px}
-.chart{width:100%;height:155px;margin:10px 0;display:block;background:#0b1422;border-radius:7px}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.metric{background:#0b1422;padding:9px;border-radius:7px}
-.metric small{display:block;color:var(--muted);font-size:10px}
-.metric b{display:block;margin-top:5px}
-.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}
-.level{background:#0b1422;padding:8px 5px;border-radius:6px;overflow:hidden}
-.level small{display:block;color:var(--muted);font-size:10px}
-.level b{display:block;font-size:11px;margin-top:5px;overflow-wrap:anywhere}
-.forecast{margin-top:12px;padding:10px;background:#0b1422;border-radius:8px}
-.forecast p{margin:5px 0}
-.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.actions button{font-size:12px}
-.details{margin-top:12px;color:var(--muted);font-size:12px;line-height:1.6}
-#status{color:var(--green)}
-#journal{margin-top:18px}
-table{width:100%;border-collapse:collapse;min-width:500px}
-td,th{padding:11px;border-bottom:1px solid var(--line);text-align:left}
-th{color:var(--muted);font-size:11px}
-.table-wrap{overflow-x:auto}
-.buyin{margin-top:11px;padding:11px;background:#10251f;border:1px solid #245541;border-radius:8px}
-.buyin b{color:var(--green)}
-.disclaimer{font-size:11px;line-height:1.6;color:var(--muted);margin-top:20px}
-.setup{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.setup input{background:#203b5c;color:white;border:1px solid #385477;border-radius:7px;padding:10px;min-width:230px}
-.tiny{font-size:11px;color:var(--muted)}
-@media(max-width:650px){
- .stats{grid-template-columns:repeat(2,1fr)}
- main{padding:12px}
- .coin-grid{grid-template-columns:1fr}
+:root {
+  --bg: #080d17;
+  --panel: #111b2c;
+  --line: #263750;
+  --text: #edf3ff;
+  --muted: #91a3bd;
+  --green: #55e6a5;
+  --red: #ff737d;
+  --yellow: #ffd16d;
+  --blue: #70caff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px Arial, sans-serif;
+}
+
+header {
+  padding: 25px 5%;
+  background: #101a2b;
+  border-bottom: 1px solid var(--line);
+}
+
+h1 {
+  margin: 0;
+  color: var(--blue);
+  letter-spacing: 2px;
+}
+
+header p,
+.muted,
+.tiny {
+  color: var(--muted);
+}
+
+main {
+  max-width: 1500px;
+  margin: auto;
+  padding: 22px;
+}
+
+h2 {
+  font-size: 19px;
+}
+
+.panel,
+.stat,
+.coin {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.stat small {
+  color: var(--muted);
+}
+
+.stat strong {
+  display: block;
+  font-size: 27px;
+  margin-top: 9px;
+}
+
+.toolbar,
+.setup,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.toolbar {
+  margin: 18px 0;
+}
+
+button,
+select,
+input {
+  background: #203b5c;
+  color: white;
+  border: 1px solid #385477;
+  border-radius: 7px;
+  padding: 11px;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  background: #31577f;
+}
+
+input {
+  min-width: 230px;
+}
+
+.coin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 14px;
+}
+
+.coin {
+  min-width: 0;
+}
+
+.coin-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.symbol {
+  font-size: 19px;
+  font-weight: bold;
+}
+
+.price {
+  font-size: 21px;
+  margin-top: 7px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 6px 9px;
+  border-radius: 5px;
+  background: #25334a;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.signal {
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.green { color: var(--green); }
+.red { color: var(--red); }
+.yellow { color: var(--yellow); }
+.blue { color: var(--blue); }
+
+.chart {
+  width: 100%;
+  height: 180px;
+  display: block;
+  margin: 13px 0;
+  background: #0b1422;
+  border-radius: 7px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.metric,
+.level {
+  background: #0b1422;
+  padding: 10px;
+  border-radius: 7px;
+  min-width: 0;
+}
+
+.metric small,
+.level small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.metric b,
+.level b {
+  display: block;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+
+.forecast,
+.buyin {
+  margin-top: 12px;
+  padding: 12px;
+  background: #0b1422;
+  border-radius: 8px;
+  line-height: 1.6;
+}
+
+.buyin {
+  background: #10251f;
+  border: 1px solid #245541;
+}
+
+.buyin > b {
+  color: var(--green);
+}
+
+.levels {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.level b {
+  font-size: 11px;
+}
+
+.details {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  margin-top: 12px;
+}
+
+.actions button {
+  font-size: 12px;
+}
+
+#status {
+  color: var(--green);
+  margin-top: 8px;
+}
+
+#journal {
+  margin-top: 22px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 550px;
+}
+
+td,
+th {
+  padding: 11px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+th {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.disclaimer {
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+@media(max-width: 650px) {
+  main { padding: 12px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .coin-grid { grid-template-columns: 1fr; }
+  .levels { grid-template-columns: repeat(2, 1fr); }
 }
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>STERLING TRADING AI</h1>
-<p>Solana Market Intelligence · Live Scalp + Momentum Engine</p>
-<div id="status">Connecting to market data...</div>
+  <h1>STERLING TRADING AI</h1>
+  <p>Solana Market Intelligence · Scalp + Momentum Scanner</p>
+  <div id="status">Waiting for live connection...</div>
 </header>
 
 <main>
-<section class="stats">
-<div class="stat"><small>COINS ANALYZED</small><strong id="count">0</strong></div>
-<div class="stat"><small>BUY SIGNALS</small><strong class="green" id="buys">0</strong></div>
-<div class="stat"><small>SCALP OPPORTUNITIES</small><strong id="scalps">0</strong></div>
-<div class="stat"><small>MOMENTUM OPPORTUNITIES</small><strong id="momenta">0</strong></div>
-</section>
 
-<section class="panel" style="margin-top:14px">
-<b>Connect Sterling's live market-data relay</b>
-<p class="tiny">Enter your deployed Cloudflare Worker URL and the private gate phrase you created. Your Aurelia API key stays in the Worker secret and is never placed in this public page.</p>
-<div class="setup">
-<input id="workerUrl" placeholder="https://your-worker.workers.dev">
-<input id="gate" type="password" placeholder="Private relay phrase">
-<button id="connectBtn">CONNECT LIVE DATA</button>
-</div>
-<p class="tiny">The Worker URL is saved in this browser. The gate phrase is not saved.</p>
-</section>
+  <!-- MARKET OVERVIEW -->
 
-<div class="toolbar">
-<select id="filter" onchange="render()">
-<option value="ALL">All opportunities</option>
-<option value="SCALP">Scalping</option>
-<option value="MOMENTUM">Momentum</option>
-<option value="BUY">BUY signals</option>
-<option value="WAIT">WAIT signals</option>
-<option value="AVOID">AVOID signals</option>
-<option value="SELL">SELL signals</option>
-</select>
-<span class="muted" id="updated">Waiting for data...</span>
-</div>
+  <section class="stats">
+    <div class="stat">
+      <small>COINS TRACKED</small>
+      <strong id="count">0</strong>
+    </div>
 
-<h2>Live opportunity scanner</h2>
-<div class="tiny" id="feedInfo">Connect to load the latest Solana launches.</div>
-<div id="coins" class="coin-grid">
-<div class="panel">Loading Solana markets...</div>
-</div>
+    <div class="stat">
+      <small>BUY SIGNALS</small>
+      <strong class="green" id="buys">0</strong>
+    </div>
 
-<section class="panel" id="journal">
-<h2>Paper trading journal</h2>
-<p class="muted">Simulate entries and exits without risking money.</p>
-<div class="table-wrap">
-<table>
-<thead>
-<tr><th>Token</th><th>Entry</th><th>Current</th><th>Return</th><th>Action</th></tr>
-</thead>
-<tbody id="positions">
-<tr><td colspan="5">No paper trades yet.</td></tr>
-</tbody>
-</table>
-</div>
-</section>
+    <div class="stat">
+      <small>SCALP OPPORTUNITIES</small>
+      <strong id="scalps">0</strong>
+    </div>
 
-<p class="disclaimer">
-Sterling uses rule-based technical analysis, not a trained predictive AI model. Live launch and candle data are supplied by Aurelia, not directly by FOMO, and may arrive after the underlying transaction. The free-tier setup uses two launch-feed subscriptions and up to 23 live candle subscriptions; other listed tokens may not have an individual live chart. Five-step projections are experimental extrapolations, not probability forecasts. The $50 examples are hypothetical gross values before fees, slippage and taxes. Verify token contracts, liquidity and execution independently.
-</p>
+    <div class="stat">
+      <small>MOMENTUM OPPORTUNITIES</small>
+      <strong id="momenta">0</strong>
+    </div>
+  </section>
+
+
+  <!-- PRIVATE DATA CONNECTION -->
+
+  <section class="panel" style="margin-top:15px">
+
+    <h2>Live Data Connection</h2>
+
+    <p class="tiny">
+      Enter your Cloudflare Worker address and your private gate phrase.
+      Your Aurelia API key stays on the Worker and is not exposed here.
+    </p>
+
+    <div class="setup">
+      <input
+        id="workerUrl"
+        placeholder="https://your-worker.workers.dev"
+      >
+
+      <input
+        id="gate"
+        type="password"
+        placeholder="Your private gate phrase"
+      >
+
+      <button id="connectBtn">
+        CONNECT LIVE DATA
+      </button>
+    </div>
+
+    <p class="tiny">
+      Your Worker address is saved in this browser.
+      Your gate phrase is not saved.
+    </p>
+
+  </section>
+
+
+  <!-- FILTERS -->
+
+  <div class="toolbar">
+
+    <select id="filter">
+      <option value="ALL">All opportunities</option>
+      <option value="SCALP">Scalp strategies</option>
+      <option value="MOMENTUM">Momentum strategies</option>
+      <option value="BUY">BUY signals</option>
+      <option value="WAIT">WAIT signals</option>
+      <option value="AVOID">AVOID signals</option>
+      <option value="SELL">SELL signals</option>
+    </select>
+
+    <span class="muted" id="updated">
+      Waiting for market data...
+    </span>
+
+  </div>
+
+
+  <!-- COIN SCANNER -->
+
+  <h2>Live Opportunity Scanner</h2>
+
+  <p class="tiny" id="feedInfo">
+    Connect to begin tracking new Solana launches.
+  </p>
+
+  <div id="coins" class="coin-grid">
+    <div class="panel">
+      Waiting for Solana market data...
+    </div>
+  </div>
+
+
+  <!-- PAPER TRADING JOURNAL -->
+
+  <section class="panel" id="journal">
+
+    <h2>Paper Trading Journal</h2>
+
+    <p class="muted">
+      Test entries and exits without spending real money.
+    </p>
+
+    <div class="table-wrap">
+
+      <table>
+        <thead>
+          <tr>
+            <th>Token</th>
+            <th>Entry</th>
+            <th>Current</th>
+            <th>Return</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody id="positions">
+          <tr>
+            <td colspan="5">No paper trades yet.</td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+
+  </section>
+
+
+  <p class="disclaimer">
+    Sterling uses rule-based technical analysis, not a trained predictive
+    AI model. Market data is supplied by Aurelia, not directly by FOMO.
+    Indexing and network delays can occur. The dashboard refreshes its
+    launch snapshot every 30 seconds and also listens for live updates.
+    The chart displays up to 60 minutes of one-minute OHLC candles.
+    The free-tier setup supports two launch-feed subscriptions and up
+    to 23 individual candle subscriptions. Other listed tokens may not
+    have an individual live chart. Five-step projections are experimental
+    trend extrapolations, not probability forecasts. $50 examples are
+    hypothetical and exclude fees, slippage and taxes. Signals are not
+    guarantees.
+  </p>
+
 </main>
 
-<script>
-const AURELIA='https://app.aurelia.build/api';
-const MAX_LAUNCHES=150, PULSE_PAGE=100, MAX_CANDLE_STREAMS=23, BUY_IN=50, HISTORY_MINUTES=60;
-const $=id=>document.getElementById(id), n=x=>Number(x)||0, sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let workerUrl='',gate='',jwt='',jwtRenewAt=0,ws=null,retryDelay=1000,connected=false;
-let market=[],positions=[],tokenRows=new Map(),history={},subscribedCandles=new Set(),candleSubTokens=new Map(),tokenCandleSubs=new Map(),nextSubCounter=0,pulseOrder=[],pulsePages={0:[],100:[]};
 
-try{
- positions=JSON.parse(localStorage.getItem('sterling_positions')||'[]');
- if(!Array.isArray(positions))positions=[];
-}catch{
- positions=[];
+<script>
+
+/* =========================================================
+   1. SETTINGS
+========================================================= */
+
+const API = "https://app.aurelia.build/api";
+
+const SETTINGS = {
+  MAX_LAUNCHES: 150,
+  FIRST_PAGE: 100,
+  SECOND_PAGE: 50,
+
+  MAX_CANDLE_STREAMS: 23,
+
+  BUY_IN: 50,
+
+  HISTORY_MINUTES: 60,
+
+  MARKET_REFRESH_MS: 30000,
+
+  DISPLAY_REFRESH_MS: 1000
+};
+
+
+/* =========================================================
+   2. APP STATE
+========================================================= */
+
+const $ = id => document.getElementById(id);
+
+const number = value => Number(value) || 0;
+
+const sleep = ms =>
+  new Promise(resolve => setTimeout(resolve, ms));
+
+let workerUrl = "";
+let gatePhrase = "";
+
+let jwt = "";
+let jwtRenewAt = 0;
+
+let socket = null;
+let connected = false;
+
+let retryDelay = 1000;
+
+let market = [];
+let positions = [];
+
+let tokenRows = new Map();
+
+let history = {};
+
+let subscribedCandles = new Set();
+
+let candleSubTokens = new Map();
+let tokenCandleSubs = new Map();
+
+let nextSubCounter = 0;
+
+let pulseOrder = [];
+
+let pulsePages = {
+  0: [],
+  100: []
+};
+
+let snapshotRunning = false;
+
+
+/* =========================================================
+   3. LOAD SAVED SETTINGS
+========================================================= */
+
+try {
+  positions = JSON.parse(
+    localStorage.getItem("sterling_positions") || "[]"
+  );
+
+  if (!Array.isArray(positions)) {
+    positions = [];
+  }
+
+} catch {
+  positions = [];
 }
 
-$('workerUrl').value=localStorage.getItem('sterling_worker_url')||'';
-$('filter').addEventListener('change',render);
+$("workerUrl").value =
+  localStorage.getItem("sterling_worker_url") || "";
 
-$('connectBtn').addEventListener('click',()=>{
- workerUrl=$('workerUrl').value.trim().replace(/\/$/,'');
- gate=$('gate').value;
- if(!workerUrl||!gate){
-  alert('Enter your Worker URL and relay phrase first.');
-  return;
- }
- localStorage.setItem('sterling_worker_url',workerUrl);
- connectLive().catch(showError);
+
+/* =========================================================
+   4. BASIC HELPERS
+========================================================= */
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+
+function money(value) {
+  value = number(value);
+
+  if (value >= 1000000) {
+    return "$" + (value / 1000000).toFixed(2) + "M";
+  }
+
+  if (value >= 1000) {
+    return "$" + (value / 1000).toFixed(1) + "K";
+  }
+
+  return "$" + value.toFixed(2);
+}
+
+
+function price(value) {
+  value = number(value);
+
+  if (value < 0.0001) {
+    return value.toExponential(3);
+  }
+
+  return "$" + value.toFixed(value < 1 ? 6 : 4);
+}
+
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+
+function ratio(buys, sells) {
+  return buys + sells
+    ? buys / (buys + sells)
+    : 0;
+}
+
+
+function showError(error) {
+  $("status").textContent =
+    "Connection error: " + (error?.message || error);
+
+  console.error(error);
+}
+
+
+/* =========================================================
+   5. CONNECT TO PRIVATE WORKER
+========================================================= */
+
+$("connectBtn").addEventListener("click", async () => {
+
+  workerUrl = $("workerUrl").value
+    .trim()
+    .replace(/\/$/, "");
+
+  gatePhrase = $("gate").value;
+
+  if (!workerUrl || !gatePhrase) {
+    alert("Enter your Worker URL and private gate phrase.");
+    return;
+  }
+
+  localStorage.setItem("sterling_worker_url", workerUrl);
+
+  try {
+    await connectLive();
+  } catch (error) {
+    showError(error);
+  }
+
 });
 
-function esc(s){
- return String(s??'').replace(/[&<>"']/g,c=>({
-  '&':'&amp;',
-  '<':'&lt;',
-  '>':'&gt;',
-  '"':'&quot;',
-  "'":'&#39;'
- }[c]));
+
+/* =========================================================
+   6. GET TEMPORARY AURELIA TOKEN
+========================================================= */
+
+async function getJWT(force = false) {
+
+  if (!force && jwt && Date.now() < jwtRenewAt) {
+    return jwt;
+  }
+
+  const response = await fetch(workerUrl + "/token", {
+    headers: {
+      "X-Sterling-Gate": gatePhrase,
+      "Accept": "application/json"
+    },
+    cache: "no-store"
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      "Worker returned HTTP " + response.status +
+      ". Check your Worker URL and gate phrase."
+    );
+  }
+
+  const data = await response.json();
+
+  if (!data.token || !data.expiresIn) {
+    throw new Error("Worker did not return a valid temporary token.");
+  }
+
+  jwt = data.token;
+
+  jwtRenewAt = Date.now() +
+    (data.expiresIn - 90) * 1000;
+
+  return jwt;
 }
 
-function money(x){
- x=n(x);
- if(x>=1e6)return '$'+(x/1e6).toFixed(2)+'M';
- if(x>=1e3)return '$'+(x/1e3).toFixed(1)+'K';
- return '$'+x.toFixed(2);
+
+/* =========================================================
+   7. AURELIA REST REQUESTS
+========================================================= */
+
+async function apiRequest(path) {
+
+  const token = await getJWT();
+
+  const response = await fetch(API + path, {
+    headers: {
+      Authorization: "Bearer " + token
+    },
+    cache: "no-store"
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      "Aurelia returned HTTP " + response.status
+    );
+  }
+
+  return response.json();
 }
 
-function price(x){
- x=n(x);
- return x<.0001?x.toExponential(3):'$'+x.toFixed(x<1?6:4);
-}
 
-function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
-function ratio(b,s){return b+s?b/(b+s):0}
+/* =========================================================
+   8. START LIVE CONNECTION
+========================================================= */
 
-function showError(e){
- $('status').textContent='Connection error: '+(e?.message||e);
- console.error(e);
-}
+async function connectLive() {
 
-async function getJwt(force=false){
- if(!force&&jwt&&Date.now()<jwtRenewAt)return jwt;
- const r=await fetch(workerUrl+'/token',{
-  headers:{'x-sterling-gate':gate,'accept':'application/json'},
-  cache:'no-store'
- });
- if(!r.ok)throw new Error('Relay returned HTTP '+r.status+'. Check Worker URL and relay phrase.');
- const d=await r.json();
- if(!d.token||!d.expiresIn)throw new Error('Relay response did not contain a token.');
- jwt=d.token;
- jwtRenewAt=Date.now()+(d.expiresIn-90)*1000;
- return jwt;
-}
+  if (socket) {
+    try {
+      socket.close();
+    } catch {}
+  }
 
-async function api(path){
- const token=await getJwt();
- const r=await fetch(AURELIA+path,{
-  headers:{Authorization:'Bearer '+token},
-  cache:'no-store'
- });
- if(!r.ok)throw new Error('Aurelia HTTP '+r.status+' for '+path);
- return r.json();
-}
+  tokenRows.clear();
 
-async function connectLive(){
- if(ws){try{ws.close()}catch{}}
- tokenRows.clear();
- history={};
- subscribedCandles.clear();
- candleSubTokens.clear();
- tokenCandleSubs.clear();
- nextSubCounter=0;
- pulseOrder=[];
- pulsePages={0:[],100:[]};
- market=[];
- connected=false;
- $('status').textContent='Authenticating with private relay...';
- await getJwt(true);
- openSocket();
-}
+  history = {};
 
-function openSocket(){
- const url='wss://app.aurelia.build/api/live?jwt='+encodeURIComponent(jwt);
- ws=new WebSocket(url);
-
- ws.onopen=()=>{
-  connected=true;
-  retryDelay=1000;
-  $('status').textContent='CONNECTED · subscribing to Solana launch feed';
-
-  ws.send(JSON.stringify({
-   op:'subscribe',
-   id:'sterling-pulse-0',
-   channel:'pulse',
-   chain:'solana',
-   view:'new',
-   sort:'createdAt',
-   order:'desc',
-   limit:100,
-   offset:0
-  }));
-
-  ws.send(JSON.stringify({
-   op:'subscribe',
-   id:'sterling-pulse-100',
-   channel:'pulse',
-   chain:'solana',
-   view:'new',
-   sort:'createdAt',
-   order:'desc',
-   limit:50,
-   offset:100
-  }));
- };
-
- ws.onmessage=e=>{
-  let m;
-  try{m=JSON.parse(e.data)}catch{return}
-  handleMessage(m);
- };
-
- ws.onerror=()=>{
-  $('status').textContent='Live socket issue · reconnecting if disconnected';
- };
-
- ws.onclose=async ev=>{
-  connected=false;
   subscribedCandles.clear();
   candleSubTokens.clear();
   tokenCandleSubs.clear();
 
-  if(ev.code===4401){
-   try{await getJwt(true)}catch(e){showError(e);return}
-  }
+  nextSubCounter = 0;
 
-  $('status').textContent='Feed disconnected · reconnecting in '+Math.round(retryDelay/1000)+'s';
+  pulseOrder = [];
 
-  setTimeout(async()=>{
-   try{
-    if(Date.now()>jwtRenewAt)await getJwt(true);
-    openSocket();
-   }catch(e){showError(e)}
-  },retryDelay);
-
-  retryDelay=Math.min(retryDelay*2,30000);
- };
-}
-
-function handleMessage(m){
- if(m.type==='error'){
-  console.warn('Aurelia subscription error',m);
-  $('status').textContent='Feed error: '+m.error;
-  return;
- }
-
- if(m.type==='subscribed'){
-  if(m.id==='sterling-pulse')$('status').textContent='LIVE · Solana launch feed connected';
-  return;
- }
-
- if(m.type==='resubscribed'){
-  if(m.chain==='solana'){
-   for(const id of subscribedCandles){
-    const sid=tokenCandleSubs.get(id);
-    if(sid)loadHistory(id).catch(()=>{});
-   }
-   subscribeTopCandles();
-  }
-  return;
- }
-
- if(m.type==='pulse'&&(m.id==='sterling-pulse-0'||m.id==='sterling-pulse-100')){
-  const d=m.data||{};
-  const offset=m.id.endsWith('-100')?100:0;
-
-  for(const t of d.tokens||[])tokenRows.set(t.address,t);
-
-  pulsePages[offset]=d.order||pulsePages[offset];
-  pulseOrder=[...pulsePages[0],...pulsePages[100]];
-
-  const keep=new Set(pulseOrder);
-  for(const a of tokenRows.keys()){
-   if(!keep.has(a))tokenRows.delete(a);
-  }
-
-  rebuildMarket();
-  subscribeTopCandles();
-  return;
- }
-
- if(m.type==='candle'&&m.id){
-  const id=candleSubTokens.get(m.id);
-  const d=m.data;
-  if(!id)return;
-  if(!d||!d.t)return;
-
-  history[id]??=[];
-  const bars=history[id];
-  const idx=bars.findIndex(x=>x.t===d.t);
-  const bar={
-   t:d.t,o:n(d.o),h:n(d.h),l:n(d.l),
-   c:n(d.c),v:n(d.v),n:n(d.n)
+  pulsePages = {
+    0: [],
+    100: []
   };
 
-  if(idx>=0)bars[idx]=bar;
-  else{
-   bars.push(bar);
-   bars.sort((a,b)=>a.t-b.t);
+  market = [];
+
+  connected = false;
+
+  $("status").textContent =
+    "Authenticating with private data relay...";
+
+  await getJWT(true);
+
+  openSocket();
+}
+
+
+/* =========================================================
+   9. WEBSOCKET CONNECTION
+========================================================= */
+
+function openSocket() {
+
+  const url =
+    "wss://app.aurelia.build/api/live?jwt=" +
+    encodeURIComponent(jwt);
+
+  socket = new WebSocket(url);
+
+  socket.onopen = () => {
+
+    connected = true;
+
+    retryDelay = 1000;
+
+    $("status").textContent =
+      "CONNECTED · Loading Solana launches...";
+
+    // First 100 launches.
+    socket.send(JSON.stringify({
+      op: "subscribe",
+      id: "sterling-pulse-0",
+      channel: "pulse",
+      chain: "solana",
+      view: "new",
+      sort: "createdAt",
+      order: "desc",
+      limit: 100,
+      offset: 0
+    }));
+
+    // Additional 50 launches.
+    socket.send(JSON.stringify({
+      op: "subscribe",
+      id: "sterling-pulse-100",
+      channel: "pulse",
+      chain: "solana",
+      view: "new",
+      sort: "createdAt",
+      order: "desc",
+      limit: 50,
+      offset: 100
+    }));
+
+    // Load an initial REST snapshot.
+    refreshLaunchSnapshot();
+
+  };
+
+
+  socket.onmessage = event => {
+
+    let message;
+
+    try {
+      message = JSON.parse(event.data);
+    } catch {
+      return;
+    }
+
+    handleMessage(message);
+
+  };
+
+
+  socket.onerror = () => {
+
+    $("status").textContent =
+      "Live connection issue · checking connection...";
+
+  };
+
+
+  socket.onclose = async event => {
+
+    connected = false;
+
+    subscribedCandles.clear();
+    candleSubTokens.clear();
+    tokenCandleSubs.clear();
+
+    if (event.code === 4401) {
+      try {
+        await getJWT(true);
+      } catch (error) {
+        showError(error);
+        return;
+      }
+    }
+
+    $("status").textContent =
+      "Disconnected · reconnecting in " +
+      Math.round(retryDelay / 1000) + " seconds...";
+
+    setTimeout(async () => {
+
+      try {
+
+        if (Date.now() > jwtRenewAt) {
+          await getJWT(true);
+        }
+
+        openSocket();
+
+      } catch (error) {
+        showError(error);
+      }
+
+    }, retryDelay);
+
+    retryDelay = Math.min(retryDelay * 2, 30000);
+
+  };
+
+}
+
+
+/* =========================================================
+   10. HANDLE LIVE MARKET MESSAGES
+========================================================= */
+
+function handleMessage(message) {
+
+  if (message.type === "error") {
+
+    console.warn("Aurelia error:", message);
+
+    $("status").textContent =
+      "Feed error: " + message.error;
+
+    return;
   }
 
-  while(bars.length>HISTORY_MINUTES)bars.shift();
 
-  const item=market.find(x=>x.id===id);
-  if(item){
-   item.current=bar.c;
-   render();
-   updatePositions();
+  if (message.type === "resubscribed") {
+
+    for (const id of subscribedCandles) {
+      loadHistory(id).catch(console.warn);
+    }
+
+    subscribeTopCandles();
+
+    return;
   }
-  return;
- }
-}
 
-function rebuildMarket(){
- market=pulseOrder
-  .map(a=>tokenRows.get(a))
-  .filter(Boolean)
-  .map(t=>analyze(t))
-  .sort((a,b)=>b.score-a.score);
 
- updatePositions();
- render();
+  // New launch-feed information.
+  if (
+    message.type === "pulse" &&
+    (
+      message.id === "sterling-pulse-0" ||
+      message.id === "sterling-pulse-100"
+    )
+  ) {
 
- $('updated').textContent='Feed updated '+new Date().toLocaleTimeString();
- $('feedInfo').textContent='Live launch feed · '+market.length+' tokens · charts stream for up to '+MAX_CANDLE_STREAMS+' tokens';
- $('status').textContent='LIVE · '+market.length+' Solana launches tracked';
-}
+    const data = message.data || {};
 
-function analyze(t){
- const w5=t.windows?.['5m']||{};
- const w1=t.windows?.['1h']||{};
+    const offset =
+      message.id.endsWith("-100") ? 100 : 0;
 
- const m5=n(w5.priceChange);
- const h1=n(w1.priceChange);
- const v5=n(w5.volumeUsd);
- const v1=n(w1.volumeUsd);
- const b5=n(w5.buys);
- const s5=n(w5.sells);
- const b1=n(w1.buys);
- const s1=n(w1.sells);
- const l=n(t.liquidityUsd);
- const t5=n(w5.trades)||b5+s5;
- const t1=n(w1.trades)||b1+s1;
- const br5=ratio(b5,s5);
- const br1=ratio(b1,s1);
- const pace=v1>0?v5*12/v1:0;
+    for (const token of data.tokens || []) {
+      tokenRows.set(token.address, token);
+    }
 
- const scalpScore=Math.round(clamp(
-  (m5>0?20:0)+
-  clamp(br5*25,0,25)+
-  clamp(pace*12,0,24)+
-  clamp(t5*1.2,0,16)+
-  clamp(l/2500,0,15),
-  0,100
- ));
+    pulsePages[offset] = data.order || [];
 
- const momentumScore=Math.round(clamp(
-  (h1>0?22:0)+
-  (m5>0?15:0)+
-  clamp(br1*22,0,22)+
-  clamp(t1/3,0,16)+
-  clamp(l/2500,0,15)+
-  clamp(h1*1.5,0,10),
-  0,100
- ));
+    pulseOrder = [
+      ...pulsePages[0],
+      ...pulsePages[100]
+    ];
 
- const strategy=scalpScore>=momentumScore?'SCALP':'MOMENTUM';
- const score=Math.max(scalpScore,momentumScore);
- let signal='WAIT';
+    const listed = new Set(pulseOrder);
 
- if(l<5000||t5<3)signal='AVOID';
- else if(strategy==='SCALP'&&scalpScore>=75&&m5>.3&&br5>=.60&&t5>=10&&l>=15000)signal='BUY';
- else if(strategy==='MOMENTUM'&&momentumScore>=75&&h1>1&&m5>0&&br1>=.53&&l>=25000)signal='BUY';
- else if(score<45)signal='AVOID';
+    for (const address of tokenRows.keys()) {
+      if (!listed.has(address)) {
+        tokenRows.delete(address);
+      }
+    }
 
- const id=t.address;
- const current=n(t.priceUsd);
- const risk=clamp(
-  strategy==='SCALP'
-   ?Math.max(1.5,Math.abs(m5)*.45)
-   :Math.max(2.5,Math.abs(h1)*.35),
-  1.5,6
- );
- const stop=current*(1-risk/100);
- const targets=[1.5,2.5,4].map(r=>current*(1+r*risk/100));
+    rebuildMarket();
 
- const pos=positions.find(x=>x.id===id);
- if(pos&&signal!=='AVOID'){
-  const change=(current/pos.entry-1)*100;
-  if(change<=-risk||(m5< -1&&br5<.4))signal='SELL';
- }
+    subscribeTopCandles();
 
- return{
-  t,id,current,m5,h1,v5,v1,b5,s5,b1,s1,l,t5,t1,
-  br5,br1,scalpScore,momentumScore,strategy,score,
-  signal,stop,targets,risk,marketCap:n(t.marketCapUsd),
-  launchpad:t.launchpad,createdAt:t.createdAt
- };
-}
-
-async function subscribeTopCandles(){
- if(!ws||ws.readyState!==WebSocket.OPEN)return;
-
- const desired=new Set(market.slice(0,MAX_CANDLE_STREAMS).map(x=>x.id));
-
- for(const id of [...subscribedCandles]){
-  if(!desired.has(id)){
-   const sid=tokenCandleSubs.get(id);
-   if(sid)ws.send(JSON.stringify({op:'unsubscribe',id:sid}));
-   subscribedCandles.delete(id);
-   tokenCandleSubs.delete(id);
-   if(sid)candleSubTokens.delete(sid);
+    return;
   }
- }
 
- for(const x of market.slice(0,MAX_CANDLE_STREAMS)){
-  if(subscribedCandles.has(x.id))continue;
 
-  subscribedCandles.add(x.id);
-  const subId='c'+(nextSubCounter++);
-  candleSubTokens.set(subId,x.id);
-  tokenCandleSubs.set(x.id,subId);
+  // Live candle information.
+  if (message.type === "candle") {
 
-  ws.send(JSON.stringify({
-   op:'subscribe',
-   id:subId,
-   channel:'candles',
-   chain:'solana',
-   token:x.id,
-   res:'1m',
-   currency:'usd'
-  }));
+    const tokenId = candleSubTokens.get(message.id);
 
-  loadHistory(x.id).catch(e=>console.warn('History unavailable for',x.id,e.message));
-  await sleep(220);
- }
+    if (!tokenId) return;
+
+    const data = message.data;
+
+    if (!data || !data.t) return;
+
+    history[tokenId] ??= [];
+
+    const candles = history[tokenId];
+
+    const existingIndex =
+      candles.findIndex(c => c.t === data.t);
+
+    const candle = {
+      t: data.t,
+      o: number(data.o),
+      h: number(data.h),
+      l: number(data.l),
+      c: number(data.c),
+      v: number(data.v),
+      n: number(data.n)
+    };
+
+    if (existingIndex >= 0) {
+      candles[existingIndex] = candle;
+    } else {
+      candles.push(candle);
+
+      candles.sort((a, b) => a.t - b.t);
+    }
+
+    while (candles.length > SETTINGS.HISTORY_MINUTES) {
+      candles.shift();
+    }
+
+    const item = market.find(x => x.id === tokenId);
+
+    if (item) {
+      item.current = candle.c;
+
+      render();
+
+      updatePositions();
+    }
+
+  }
+
 }
 
-async function loadHistory(id){
- const from=Math.floor(Date.now()/1000)-3600;
- const to=Math.floor(Date.now()/1000);
 
- const d=await api(
-  '/tokens/solana/'+encodeURIComponent(id)+
-  '/candles?res=1m&currency=usd&from='+from+'&to='+to
- );
+/* =========================================================
+   11. AUTOMATIC 30-SECOND MARKET REFRESH
+========================================================= */
 
- history[id]=(d.bars||[]).slice(-HISTORY_MINUTES).map(b=>({
-  t:b.t,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v,n:b.n
- }));
+async function refreshLaunchSnapshot() {
 
- render();
+  if (!connected || snapshotRunning) return;
+
+  snapshotRunning = true;
+
+  try {
+
+    const firstPage = await apiRequest(
+      "/chains/solana/pulse?view=new&limit=100&offset=0"
+    );
+
+    const secondPage = await apiRequest(
+      "/chains/solana/pulse?view=new&limit=50&offset=100"
+    );
+
+    applySnapshot(firstPage, 0);
+    applySnapshot(secondPage, 100);
+
+    rebuildMarket();
+
+    subscribeTopCandles();
+
+    $("updated").textContent =
+      "Market snapshot refreshed " +
+      new Date().toLocaleTimeString();
+
+  } catch (error) {
+
+    console.warn("30-second snapshot refresh failed:", error);
+
+    $("status").textContent =
+      "Live feed active · snapshot refresh delayed";
+
+  } finally {
+
+    snapshotRunning = false;
+
+  }
+
 }
 
-function drawChart(canvas,item){
- const ctx=canvas.getContext('2d');
- const w=canvas.width=canvas.clientWidth*2;
- const h=canvas.height=canvas.clientHeight*2;
 
- ctx.clearRect(0,0,w,h);
+function applySnapshot(data, offset) {
 
- const candles=(history[item.id]||[]).slice(-HISTORY_MINUTES);
+  if (!data) return;
 
- if(!candles.length){
-  ctx.fillStyle='#91a3bd';
-  ctx.font='20px Arial';
-  ctx.fillText(
-   subscribedCandles.has(item.id)
-    ?'Waiting for indexed trades...'
-    :'Live chart slot unavailable',
-   10,65
+  for (const token of data.tokens || []) {
+    tokenRows.set(token.address, token);
+  }
+
+  pulsePages[offset] = data.order || [];
+
+  pulseOrder = [
+    ...pulsePages[0],
+    ...pulsePages[100]
+  ];
+
+  const listed = new Set(pulseOrder);
+
+  for (const address of tokenRows.keys()) {
+    if (!listed.has(address)) {
+      tokenRows.delete(address);
+    }
+  }
+
+}
+
+
+// Refresh market snapshot every 30 seconds.
+// No manual refresh button is needed.
+setInterval(
+  refreshLaunchSnapshot,
+  SETTINGS.MARKET_REFRESH_MS
+);
+
+
+/* =========================================================
+   12. REBUILD COIN LIST
+========================================================= */
+
+function rebuildMarket() {
+
+  market = pulseOrder
+    .map(address => tokenRows.get(address))
+    .filter(Boolean)
+    .map(analyze)
+    .sort((a, b) => b.score - a.score);
+
+  updatePositions();
+
+  render();
+
+  $("updated").textContent =
+    "Updated " + new Date().toLocaleTimeString();
+
+  $("feedInfo").textContent =
+    "Tracking " + market.length +
+    " Solana launches · 60-minute charts · 30-second snapshots";
+
+  $("status").textContent =
+    "LIVE · " + market.length + " Solana tokens tracked";
+
+}
+
+
+/* =========================================================
+   13. SCALP + MOMENTUM SCORING ENGINE
+========================================================= */
+
+function analyze(token) {
+
+  const five = token.windows?.["5m"] || {};
+  const hour = token.windows?.["1h"] || {};
+
+  const m5 = number(five.priceChange);
+  const h1 = number(hour.priceChange);
+
+  const v5 = number(five.volumeUsd);
+  const v1 = number(hour.volumeUsd);
+
+  const b5 = number(five.buys);
+  const s5 = number(five.sells);
+
+  const b1 = number(hour.buys);
+  const s1 = number(hour.sells);
+
+  const liquidity = number(token.liquidityUsd);
+
+  const trades5 = number(five.trades) || b5 + s5;
+  const trades1 = number(hour.trades) || b1 + s1;
+
+  const buyRatio5 = ratio(b5, s5);
+  const buyRatio1 = ratio(b1, s1);
+
+  const volumePace = v1 > 0
+    ? (v5 * 12) / v1
+    : 0;
+
+
+  // SCALP SCORE
+  const scalpScore = Math.round(clamp(
+
+    (m5 > 0 ? 20 : 0) +
+
+    clamp(buyRatio5 * 25, 0, 25) +
+
+    clamp(volumePace * 12, 0, 24) +
+
+    clamp(trades5 * 1.2, 0, 16) +
+
+    clamp(liquidity / 2500, 0, 15),
+
+    0,
+    100
+
+  ));
+
+
+  // MOMENTUM SCORE
+  const momentumScore = Math.round(clamp(
+
+    (h1 > 0 ? 22 : 0) +
+
+    (m5 > 0 ? 15 : 0) +
+
+    clamp(buyRatio1 * 22, 0, 22) +
+
+    clamp(trades1 / 3, 0, 16) +
+
+    clamp(liquidity / 2500, 0, 15) +
+
+    clamp(h1 * 1.5, 0, 10),
+
+    0,
+    100
+
+  ));
+
+
+  // Choose the stronger strategy.
+  const strategy =
+    scalpScore >= momentumScore
+      ? "SCALP"
+      : "MOMENTUM";
+
+  const score = Math.max(
+    scalpScore,
+    momentumScore
   );
-  return;
- }
 
- const vals=candles.flatMap(c=>[c.h,c.l]);
- let min=Math.min(...vals);
- let max=Math.max(...vals);
- let pad=(max-min)*.12||Math.abs(max)*.002||1e-9;
- min-=pad;
- max+=pad;
 
- const y=v=>h-((v-min)/(max-min))*h;
- const slot=w/HISTORY_MINUTES;
- const bw=Math.max(3,Math.min(13,slot*.68));
+  // Initial signal.
+  let signal = "WAIT";
 
- ctx.strokeStyle='#263750';
- ctx.lineWidth=1;
 
- for(let i=1;i<4;i++){
-  ctx.beginPath();
-  ctx.moveTo(0,h*i/4);
-  ctx.lineTo(w,h*i/4);
-  ctx.stroke();
- }
+  // Avoid extremely thin or inactive tokens.
+  if (liquidity < 5000 || trades5 < 3) {
 
- candles.forEach((c,i)=>{
-  const x=slot*(i+(HISTORY_MINUTES-candles.length))+slot/2;
-  const col=c.c>=c.o?'#55e6a5':'#ff555f';
-  const oy=y(c.o);
-  const cy=y(c.c);
-  const top=Math.min(oy,cy);
-  const bh=Math.max(2,Math.abs(cy-oy));
+    signal = "AVOID";
 
-  ctx.strokeStyle=col;
-  ctx.lineWidth=2;
-  ctx.beginPath();
-  ctx.moveTo(x,y(c.h));
-  ctx.lineTo(x,y(c.l));
-  ctx.stroke();
-
-  ctx.fillStyle=col;
-  ctx.fillRect(x-bw/2,top,bw,bh);
- });
-
- ctx.fillStyle='#91a3bd';
- ctx.font='18px Arial';
- ctx.fillText('1M OHLC · LAST 60 MIN',10,22);
-}
-
-function render(){
- const filter=$('filter').value;
- const shown=market.filter(x=>
-  filter==='ALL'||
-  (filter==='SCALP'||filter==='MOMENTUM'
-   ?x.strategy===filter
-   :x.signal===filter)
- );
-
- $('count').textContent=market.length;
- $('buys').textContent=market.filter(x=>x.signal==='BUY').length;
- $('scalps').textContent=market.filter(x=>x.strategy==='SCALP'&&x.signal==='BUY').length;
- $('momenta').textContent=market.filter(x=>x.strategy==='MOMENTUM'&&x.signal==='BUY').length;
-
- $('coins').innerHTML=shown.map(x=>{
-  const cls=x.signal==='BUY'?'green':x.signal==='SELL'||x.signal==='AVOID'?'red':'yellow';
-  const forecast=x.current*Math.pow(1+(x.m5/100/10),5);
-  const move=x.current?(forecast/x.current-1)*100:0;
-  const units=x.current?BUY_IN/x.current:0;
-  const stopValue=x.current?BUY_IN*x.stop/x.current:0;
-  const tp=x.targets.map(t=>x.current?BUY_IN*t/x.current:0);
-  const age=x.createdAt?Math.max(0,Math.floor((Date.now()-x.createdAt)/60000))+'m ago':'unknown';
-
-  return `<article class="coin">
-   <div class="coin-head">
-    <div>
-     <div class="symbol">${esc(x.t.symbol||'TOKEN')} <span class="muted">/ ${esc(x.t.name||'')}</span></div>
-     <div class="price">${price(x.current)}</div>
-    </div>
-    <div style="text-align:right">
-     <span class="badge">${x.strategy}</span><br>
-     <span class="${cls} signal">${x.signal}</span>
-    </div>
-   </div>
-
-   <canvas class="chart" id="chart-${esc(x.id)}"></canvas>
-
-   <div class="metrics">
-    <div class="metric"><small>STRATEGY SCORE</small><b>${x.score}/100</b></div>
-    <div class="metric"><small>5M CHANGE</small><b class="${x.m5>=0?'green':'red'}">${x.m5.toFixed(2)}%</b></div>
-    <div class="metric"><small>LIQUIDITY</small><b>${money(x.l)}</b></div>
-    <div class="metric"><small>5M BUY RATIO</small><b>${(x.br5*100).toFixed(0)}%</b></div>
-    <div class="metric"><small>5M VOLUME</small><b>${money(x.v5)}</b></div>
-    <div class="metric"><small>5M TRADES</small><b>${x.t5}</b></div>
-   </div>
-
-   <div class="forecast">
-    <b class="blue">5-step trend projection</b>
-    <p>${price(x.current)} → ${price(forecast)}</p>
-    <p class="${move>=0?'green':'red'}">${move>=0?'+':''}${move.toFixed(2)}% extrapolated movement</p>
-    <p class="muted">Experimental extrapolation, not a probability forecast.</p>
-   </div>
-
-   <div class="levels">
-    <div class="level"><small>ENTRY REF.</small><b>${price(x.current)}</b></div>
-    <div class="level"><small>STOP EST.</small><b class="red">${price(x.stop)}</b></div>
-    <div class="level"><small>TAKE PROFIT 1</small><b class="green">${price(x.targets[0])}</b></div>
-    <div class="level"><small>TAKE PROFIT 2 / 3</small><b class="green">${price(x.targets[1])} / ${price(x.targets[2])}</b></div>
-   </div>
-
-   <div class="buyin">
-    <b>$50 HYPOTHETICAL BUY-IN</b>
-    <div class="details">
-     Approx. tokens: ${units.toLocaleString('en-US',{maximumFractionDigits:2})}<br>
-     At estimated stop: <span class="red">${money(stopValue)} (${money(stopValue-BUY_IN)} gross)</span><br>
-     TP1: <span class="green">${money(tp[0])} (+${money(tp[0]-BUY_IN)})</span> ·
-     TP2: <span class="green">${money(tp[1])} (+${money(tp[1]-BUY_IN)})</span> ·
-     TP3: <span class="green">${money(tp[2])} (+${money(tp[2]-BUY_IN)})</span>
-    </div>
-   </div>
-
-   <div class="details">
-    Scalp: ${x.scalpScore}/100 · Momentum: ${x.momentumScore}/100<br>
-    1H change: ${x.h1.toFixed(2)}% · 1H buy ratio: ${(x.br1*100).toFixed(0)}%<br>
-    Market cap: ${money(x.marketCap)} · Launchpad: ${esc(x.launchpad||'unknown')} · Age: ${age}<br>
-    Contract: ${esc(x.id.slice(0,8))}...${esc(x.id.slice(-6))}
-   </div>
-
-   <div class="actions">
-    <button onclick="paperBuy('${esc(x.id)}')">PAPER BUY $50</button>
-    <button onclick="openFomo('${esc(x.id)}')">TRADE ON FOMO</button>
-   </div>
-  </article>`;
- }).join('')||'<div class="panel">No tokens match this filter.</div>';
-
- shown.forEach(x=>{
-  const c=$('chart-'+x.id);
-  if(c)drawChart(c,x);
- });
-
- renderPositions();
-}
-
-function paperBuy(id){
- const x=market.find(a=>a.id===id);
- if(!x)return;
- if(positions.some(a=>a.id===id)){
-  alert('You already have a paper position for this token.');
-  return;
- }
- positions.push({
-  id,
-  symbol:x.t.symbol||'TOKEN',
-  entry:x.current,
-  current:x.current,
-  opened:Date.now(),
-  amount:BUY_IN
- });
- savePositions();
- renderPositions();
-}
-
-function paperSell(id){
- positions=positions.filter(x=>x.id!==id);
- savePositions();
- renderPositions();
-}
-
-function updatePositions(){
- positions=positions.map(p=>{
-  const x=market.find(a=>a.id===p.id);
-  if(x)p.current=x.current;
-  return p;
- });
- savePositions();
- renderPositions();
-}
-
-function savePositions(){
- try{
-  localStorage.setItem('sterling_positions',JSON.stringify(positions));
- }catch(e){
-  console.warn(e);
- }
-}
-
-function renderPositions(){
- $('positions').innerHTML=positions.length
-  ?positions.map(p=>{
-   const current=p.current||market.find(x=>x.id===p.id)?.current||p.entry;
-   const change=p.entry?(current/p.entry-1)*100:0;
-   const amt=p.amount||BUY_IN;
-
-   return `<tr>
-    <td>${esc(p.symbol)}</td>
-    <td>${price(p.entry)}</td>
-    <td>${price(current)}</td>
-    <td class="${change>=0?'green':'red'}">${change>=0?'+':''}${change.toFixed(2)}% · ${money(amt*change/100)}</td>
-    <td><button onclick="paperSell('${esc(p.id)}')">CLOSE PAPER TRADE</button></td>
-   </tr>`;
-  }).join('')
-  :'<tr><td colspan="5">No paper trades yet.</td></tr>';
-}
-
-function openFomo(id){
- window.open(
-  'https://fomo.family/x/solana/'+encodeURIComponent(id),
-  '_blank',
-  'noopener,noreferrer'
- );
-}
-
-// Refresh the visual display every second.
-// Market data itself updates when Aurelia sends indexed events.
-setInterval(()=>{
- if(connected){
-  $('updated').textContent='UI refreshed '+new Date().toLocaleTimeString();
-  for(const x of market){
-   const c=$('chart-'+x.id);
-   if(c)drawChart(c,x);
   }
- }
-},1000);
+
+  // Scalp entry conditions.
+  else if (
+    strategy === "SCALP" &&
+    scalpScore >= 75 &&
+    m5 > 0.3 &&
+    buyRatio5 >= 0.60 &&
+    trades5 >= 10 &&
+    liquidity >= 15000
+  ) {
+
+    signal = "BUY";
+
+  }
+
+  // Momentum entry conditions.
+  else if (
+    strategy === "MOMENTUM" &&
+    momentumScore >= 75 &&
+    h1 > 1 &&
+    m5 > 0 &&
+    buyRatio1 >= 0.53 &&
+    liquidity >= 25000
+  ) {
+
+    signal = "BUY";
+
+  }
+
+  else if (score < 45) {
+
+    signal = "AVOID";
+
+  }
+
+
+  const id = token.address;
+
+  const current = number(token.priceUsd);
+
+
+  // Estimated risk levels.
+  const risk = clamp(
+
+    strategy === "SCALP"
+      ? Math.max(1.5, Math.abs(m5) * 0.45)
+      : Math.max(2.5, Math.abs(h1) * 0.35),
+
+    1.5,
+    6
+
+  );
+
+  const stop = current * (1 - risk / 100);
+
+  const targets = [1.5, 2.5, 4].map(
+    multiplier =>
+      current * (1 + multiplier * risk / 100)
+  );
+
+
+  // Existing paper position risk check.
+  const position = positions.find(
+    item => item.id === id
+  );
+
+  if (position && signal !== "AVOID") {
+
+    const change =
+      (current / position.entry - 1) * 100;
+
+    if (
+      change <= -risk ||
+      (m5 < -1 && buyRatio5 < 0.4)
+    ) {
+      signal = "SELL";
+    }
+
+  }
+
+
+  return {
+    token,
+    id,
+    current,
+
+    m5,
+    h1,
+
+    v5,
+    v1,
+
+    b5,
+    s5,
+    b1,
+    s1,
+
+    liquidity,
+
+    trades5,
+    trades1,
+
+    buyRatio5,
+    buyRatio1,
+
+    volumePace,
+
+    scalpScore,
+    momentumScore,
+
+    strategy,
+    score,
+    signal,
+
+    stop,
+    targets,
+    risk,
+
+    marketCap: number(token.marketCapUsd),
+
+    launchpad: token.launchpad,
+
+    createdAt: token.createdAt
+  };
+
+}
+
+
+/* =========================================================
+   14. SUBSCRIBE TO TOP 23 CANDLE CHARTS
+========================================================= */
+
+async function subscribeTopCandles() {
+
+  if (!socket || socket.readyState !== WebSocket.OPEN) {
+    return;
+  }
+
+  const desired = new Set(
+    market
+      .slice(0, SETTINGS.MAX_CANDLE_STREAMS)
+      .map(item => item.id)
+  );
+
+
+  // Remove old subscriptions.
+  for (const id of [...subscribedCandles]) {
+
+    if (!desired.has(id)) {
+
+      const subscriptionId =
+        tokenCandleSubs.get(id);
+
+      if (subscriptionId) {
+
+        socket.send(JSON.stringify({
+          op: "unsubscribe",
+          id: subscriptionId
+        }));
+
+      }
+
+      subscribedCandles.delete(id);
+      tokenCandleSubs.delete(id);
+
+      if (subscriptionId) {
+        candleSubTokens.delete(subscriptionId);
+      }
+
+    }
+
+  }
+
+
+  // Subscribe to new top-ranked tokens.
+  for (const item of market.slice(
+    0,
+    SETTINGS.MAX_CANDLE_STREAMS
+  )) {
+
+    if (subscribedCandles.has(item.id)) {
+      continue;
+    }
+
+    subscribedCandles.add(item.id);
+
+    const subscriptionId =
+      "c" + nextSubCounter++;
+
+    candleSubTokens.set(
+      subscriptionId,
+      item.id
+    );
+
+    tokenCandleSubs.set(
+      item.id,
+      subscriptionId
+    );
+
+
+    socket.send(JSON.stringify({
+      op: "subscribe",
+      id: subscriptionId,
+      channel: "candles",
+      chain: "solana",
+      token: item.id,
+      res: "1m",
+      currency: "usd"
+    }));
+
+
+    loadHistory(item.id).catch(error => {
+      console.warn(
+        "Chart history unavailable:",
+        item.id,
+        error.message
+      );
+    });
+
+    await sleep(220);
+
+  }
+
+}
+
+
+/* =========================================================
+   15. LOAD LAST 60 MINUTES OF REAL OHLC DATA
+========================================================= */
+
+async function loadHistory(id) {
+
+  const now = Math.floor(Date.now() / 1000);
+
+  const from = now - 3600;
+
+  const data = await apiRequest(
+    "/tokens/solana/" +
+    encodeURIComponent(id) +
+    "/candles?res=1m&currency=usd&from=" +
+    from +
+    "&to=" +
+    now
+  );
+
+  history[id] = (data.bars || [])
+    .slice(-SETTINGS.HISTORY_MINUTES)
+    .map(bar => ({
+      t: bar.t,
+      o: number(bar.o),
+      h: number(bar.h),
+      l: number(bar.l),
+      c: number(bar.c),
+      v: number(bar.v),
+      n: number(bar.n)
+    }));
+
+  render();
+
+}
+
+
+/* =========================================================
+   16. DRAW CANDLESTICK CHARTS
+========================================================= */
+
+function drawChart(canvas, item) {
+
+  const ctx = canvas.getContext("2d");
+
+  const width =
+    canvas.width = canvas.clientWidth * 2;
+
+  const height =
+    canvas.height = canvas.clientHeight * 2;
+
+  ctx.clearRect(0, 0, width, height);
+
+
+  const candles = (
+    history[item.id] || []
+  ).slice(-SETTINGS.HISTORY_MINUTES);
+
+
+  if (!candles.length) {
+
+    ctx.fillStyle = "#91a3bd";
+    ctx.font = "22px Arial";
+
+    ctx.fillText(
+      subscribedCandles.has(item.id)
+        ? "Waiting for indexed trades..."
+        : "Live chart slot unavailable",
+      12,
+      75
+    );
+
+    return;
+  }
+
+
+  const values = candles.flatMap(candle => [
+    candle.h,
+    candle.l
+  ]);
+
+  let min = Math.min(...values);
+  let max = Math.max(...values);
+
+  const padding =
+    (max - min) * 0.12 ||
+    Math.abs(max) * 0.002 ||
+    0.000000001;
+
+  min -= padding;
+  max += padding;
+
+
+  const y = value =>
+    height - ((value - min) / (max - min)) * height;
+
+
+  const slot =
+    width / SETTINGS.HISTORY_MINUTES;
+
+  const bodyWidth = Math.max(
+    3,
+    Math.min(13, slot * 0.68)
+  );
+
+
+  // Chart grid.
+  ctx.strokeStyle = "#263750";
+  ctx.lineWidth = 1;
+
+  for (let i = 1; i < 4; i++) {
+
+    const gridY = height * i / 4;
+
+    ctx.beginPath();
+    ctx.moveTo(0, gridY);
+    ctx.lineTo(width, gridY);
+    ctx.stroke();
+
+  }
+
+
+  // Draw candles.
+  candles.forEach((candle, index) => {
+
+    const x =
+      slot * (index + (SETTINGS.HISTORY_MINUTES - candles.length)) +
+      slot / 2;
+
+    const bullish = candle.c >= candle.o;
+
+    const color = bullish
+      ? "#55e6a5"
+      : "#ff555f";
+
+    const openY = y(candle.o);
+    const closeY = y(candle.c);
+
+    const highY = y(candle.h);
+    const lowY = y(candle.l);
+
+    const bodyTop = Math.min(openY, closeY);
+
+    const bodyHeight = Math.max(
+      2,
+      Math.abs(closeY - openY)
+    );
+
+
+    // Wick.
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.moveTo(x, highY);
+    ctx.lineTo(x, lowY);
+    ctx.stroke();
+
+
+    // Body.
+    ctx.fillStyle = color;
+
+    ctx.fillRect(
+      x - bodyWidth / 2,
+      bodyTop,
+      bodyWidth,
+      bodyHeight
+    );
+
+  });
+
+
+  ctx.fillStyle = "#91a3bd";
+  ctx.font = "18px Arial";
+
+  ctx.fillText(
+    "1-MINUTE CANDLES · LAST 60 MINUTES",
+    10,
+    23
+  );
+
+}
+
+
+/* =========================================================
+   17. RENDER COIN CARDS
+========================================================= */
+
+function render() {
+
+  const filter = $("filter").value;
+
+  const shown = market.filter(item => {
+
+    if (filter === "ALL") return true;
+
+    if (
+      filter === "SCALP" ||
+      filter === "MOMENTUM"
+    ) {
+      return item.strategy === filter;
+    }
+
+    return item.signal === filter;
+
+  });
+
+
+  $("count").textContent = market.length;
+
+  $("buys").textContent =
+    market.filter(x => x.signal === "BUY").length;
+
+  $("scalps").textContent =
+    market.filter(x =>
+      x.strategy === "SCALP" &&
+      x.signal === "BUY"
+    ).length;
+
+  $("momenta").textContent =
+    market.filter(x =>
+      x.strategy === "MOMENTUM" &&
+      x.signal === "BUY"
+    ).length;
+
+
+  $("coins").innerHTML = shown.map(item => {
+
+    const signalClass =
+      item.signal === "BUY"
+        ? "green"
+        : item.signal === "SELL" ||
+          item.signal === "AVOID"
+          ? "red"
+          : "yellow";
+
+
+    // Experimental five-step trend extrapolation.
+    const forecast =
+      item.current *
+      Math.pow(1 + item.m5 / 100 / 10, 5);
+
+    const projectedMove = item.current
+      ? (forecast / item.current - 1) * 100
+      : 0;
+
+
+    // $50 example.
+    const units = item.current
+      ? SETTINGS.BUY_IN / item.current
+      : 0;
+
+    const stopValue = item.current
+      ? SETTINGS.BUY_IN * item.stop / item.current
+      : 0;
+
+    const takeProfits = item.targets.map(target =>
+      item.current
+        ? SETTINGS.BUY_IN * target / item.current
+        : 0
+    );
+
+
+    const age = item.createdAt
+      ? Math.max(
+          0,
+          Math.floor((Date.now() - item.createdAt) / 60000)
+        ) + " minutes ago"
+      : "Unknown";
+
+
+    return `
+
+      <article class="coin">
+
+        <div class="coin-head">
+
+          <div>
+            <div class="symbol">
+              ${escapeHTML(item.token.symbol || "TOKEN")}
+              <span class="muted">
+                / ${escapeHTML(item.token.name || "")}
+              </span>
+            </div>
+
+            <div class="price">
+              ${price(item.current)}
+            </div>
+          </div>
+
+          <div style="text-align:right">
+
+            <span class="badge">
+              ${item.strategy}
+            </span>
+
+            <br>
+
+            <span class="${signalClass} signal">
+              ${item.signal}
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <canvas
+          class="chart"
+          id="chart-${escapeHTML(item.id)}"
+        ></canvas>
+
+
+        <div class="metrics">
+
+          <div class="metric">
+            <small>STRATEGY SCORE</small>
+            <b>${item.score}/100</b>
+          </div>
+
+          <div class="metric">
+            <small>5M PRICE CHANGE</small>
+            <b class="${item.m5 >= 0 ? "green" : "red"}">
+              ${item.m5.toFixed(2)}%
+            </b>
+          </div>
+
+          <div class="metric">
+            <small>LIQUIDITY</small>
+            <b>${money(item.liquidity)}</b>
+          </div>
+
+          <div class="metric">
+            <small>5M BUY RATIO</small>
+            <b>${(item.buyRatio5 * 100).toFixed(0)}%</b>
+          </div>
+
+          <div class="metric">
+            <small>5M VOLUME</small>
+            <b>${money(item.v5)}</b>
+          </div>
+
+          <div class="metric">
+            <small>5M TRADES</small>
+            <b>${item.trades5}</b>
+          </div>
+
+        </div>
+
+
+        <div class="forecast">
+
+          <b class="blue">
+            FIVE-STEP TREND PROJECTION
+          </b>
+
+          <p>
+            ${price(item.current)}
+            →
+            ${price(forecast)}
+          </p>
+
+          <p class="${projectedMove >= 0 ? "green" : "red"}">
+            ${projectedMove >= 0 ? "+" : ""}
+            ${projectedMove.toFixed(2)}% extrapolated movement
+          </p>
+
+          <p class="muted">
+            Experimental trend extrapolation.
+            This is not a probability forecast.
+          </p>
+
+        </div>
+
+
+        <div class="levels">
+
+          <div class="level">
+            <small>ENTRY REFERENCE</small>
+            <b>${price(item.current)}</b>
+          </div>
+
+          <div class="level">
+            <small>ESTIMATED STOP</small>
+            <b class="red">${price(item.stop)}</b>
+          </div>
+
+          <div class="level">
+            <small>TAKE PROFIT 1</small>
+            <b class="green">${price(item.targets[0])}</b>
+          </div>
+
+          <div class="level">
+            <small>TAKE PROFIT 2 / 3</small>
+            <b class="green">
+              ${price(item.targets[1])}
+              /
+              ${price(item.targets[2])}
+            </b>
+          </div>
+
+        </div>
+
+
+        <div class="buyin">
+
+          <b>$50 HYPOTHETICAL BUY-IN</b>
+
+          <div class="details">
+
+            Approximate tokens:
+            ${units.toLocaleString("en-US", {
+              maximumFractionDigits: 2
+            })}
+
+            <br>
+
+            At estimated stop:
+            <span class="red">
+              ${money(stopValue)}
+              (${money(stopValue - SETTINGS.BUY_IN)} gross)
+            </span>
+
+            <br>
+
+            TP1:
+            <span class="green">
+              ${money(takeProfits[0])}
+              (+${money(takeProfits[0] - SETTINGS.BUY_IN)})
+            </span>
+
+            · TP2:
+
+            <span class="green">
+              ${money(takeProfits[1])}
+              (+${money(takeProfits[1] - SETTINGS.BUY_IN)})
+            </span>
+
+            · TP3:
+
+            <span class="green">
+              ${money(takeProfits[2])}
+              (+${money(takeProfits[2] - SETTINGS.BUY_IN)})
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <div class="details">
+
+          Scalp score: ${item.scalpScore}/100
+
+          · Momentum score: ${item.momentumScore}/100
+
+          <br>
+
+          1H change: ${item.h1.toFixed(2)}%
+
+          · 1H buy ratio:
+          ${(item.buyRatio1 * 100).toFixed(0)}%
+
+          <br>
+
+          Market cap: ${money(item.marketCap)}
+
+          · Launchpad:
+          ${escapeHTML(item.launchpad || "Unknown")}
+
+          · Age: ${age}
+
+          <br>
+
+          Contract:
+
+          ${escapeHTML(item.id.slice(0, 8))}...
+          ${escapeHTML(item.id.slice(-6))}
+
+        </div>
+
+
+        <div class="actions">
+
+          <button onclick="paperBuy('${escapeHTML(item.id)}')">
+            PAPER BUY $50
+          </button>
+
+          <button onclick="openFomo('${escapeHTML(item.id)}')">
+            OPEN FOMO
+          </button>
+
+        </div>
+
+      </article>
+
+    `;
+
+  }).join("") || `
+    <div class="panel">
+      No tokens currently match this filter.
+    </div>
+  `;
+
+
+  // Draw each visible chart.
+  shown.forEach(item => {
+
+    const canvas = $("chart-" + item.id);
+
+    if (canvas) {
+      drawChart(canvas, item);
+    }
+
+  });
+
+
+  renderPositions();
+
+}
+
+
+/* =========================================================
+   18. PAPER TRADING
+========================================================= */
+
+function paperBuy(id) {
+
+  const item = market.find(x => x.id === id);
+
+  if (!item) return;
+
+  if (positions.some(x => x.id === id)) {
+    alert("You already have a paper position for this token.");
+    return;
+  }
+
+  positions.push({
+
+    id,
+
+    symbol: item.token.symbol || "TOKEN",
+
+    entry: item.current,
+
+    current: item.current,
+
+    opened: Date.now(),
+
+    amount: SETTINGS.BUY_IN
+
+  });
+
+  savePositions();
+
+  renderPositions();
+
+}
+
+
+function paperSell(id) {
+
+  positions = positions.filter(
+    item => item.id !== id
+  );
+
+  savePositions();
+
+  renderPositions();
+
+}
+
+
+function updatePositions() {
+
+  positions = positions.map(position => {
+
+    const item = market.find(
+      x => x.id === position.id
+    );
+
+    if (item) {
+      position.current = item.current;
+    }
+
+    return position;
+
+  });
+
+  savePositions();
+
+  renderPositions();
+
+}
+
+
+function savePositions() {
+
+  try {
+
+    localStorage.setItem(
+      "sterling_positions",
+      JSON.stringify(positions)
+    );
+
+  } catch (error) {
+
+    console.warn("Could not save paper journal:", error);
+
+  }
+
+}
+
+
+function renderPositions() {
+
+  $("positions").innerHTML = positions.length
+
+    ? positions.map(position => {
+
+        const current =
+          position.current ||
+          market.find(x => x.id === position.id)?.current ||
+          position.entry;
+
+        const change =
+          position.entry
+            ? (current / position.entry - 1) * 100
+            : 0;
+
+        const amount =
+          position.amount || SETTINGS.BUY_IN;
+
+        const profit =
+          amount * change / 100;
+
+
+        return `
+
+          <tr>
+
+            <td>${escapeHTML(position.symbol)}</td>
+
+            <td>${price(position.entry)}</td>
+
+            <td>${price(current)}</td>
+
+            <td class="${change >= 0 ? "green" : "red"}">
+
+              ${change >= 0 ? "+" : ""}
+              ${change.toFixed(2)}%
+
+              · ${money(profit)}
+
+            </td>
+
+            <td>
+
+              <button
+                onclick="paperSell('${escapeHTML(position.id)}')"
+              >
+                CLOSE PAPER TRADE
+              </button>
+
+            </td>
+
+          </tr>
+
+        `;
+
+      }).join("")
+
+    : `
+      <tr>
+        <td colspan="5">No paper trades yet.</td>
+      </tr>
+    `;
+
+}
+
+
+/* =========================================================
+   19. FOMO LINK
+========================================================= */
+
+function openFomo(id) {
+
+  // This is the previously used FOMO deep-link pattern.
+  // If FOMO changes its routes, open FOMO and search the contract.
+
+  window.open(
+    "https://fomo.family/x/solana/" +
+    encodeURIComponent(id),
+
+    "_blank",
+
+    "noopener,noreferrer"
+  );
+
+}
+
+
+/* =========================================================
+   20. DISPLAY REFRESH
+========================================================= */
+
+// Redraw the charts and update the display every second.
+// This does not make the underlying market feed faster.
+
+setInterval(() => {
+
+  if (!connected) return;
+
+  $("updated").textContent =
+    "Display updated " + new Date().toLocaleTimeString();
+
+  for (const item of market) {
+
+    const canvas = $("chart-" + item.id);
+
+    if (canvas) {
+      drawChart(canvas, item);
+    }
+
+  }
+
+}, SETTINGS.DISPLAY_REFRESH_MS);
+
 </script>
+
 </body>
 </html>
