@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sterling Trading AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d16;color:#e9efff;font-family:Arial,sans-serif}
+header{padding:24px;background:#111a2b;border-bottom:1px solid #273650}
+h1{margin:0;color:#69d5ff}
+header p{color:#9cacc7}
+main{max-width:1200px;margin:auto;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:#131e31;border:1px solid #283b59;border-radius:12px;padding:16px}
+.label{color:#9cacc7;font-size:12px}
+.value{font-size:23px;font-weight:bold;margin-top:8px}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{text-align:left;padding:13px 9px;border-bottom:1px solid #29364c}
+th{color:#9cacc7;font-size:12px}
+.green{color:#55e6a5}.yellow{color:#ffd36a}.red{color:#ff7777}
+button{background:#203d5e;color:white;border:0;border-radius:7px;padding:10px 14px;cursor:pointer}
+.status{color:#55e6a5}
+.small{font-size:12px;color:#9cacc7}
+@media(max-width:650px){.stats{grid-template-columns:1fr}table{font-size:12px}th,td{padding:9px 5px}}
+</style>
+</head>
+<body>
+<header>
+<h1>STERLING TRADING AI</h1>
+<p>Solana Meme Coin Intelligence Terminal</p>
+<div class="status" id="status">Connecting to market data...</div>
+</header>
+<main>
+<div class="stats">
+<div class="card"><div class="label">COINS SCANNED</div><div class="value" id="count">0</div></div>
+<div class="card"><div class="label">HIGH MOMENTUM</div><div class="value green" id="momentum">0</div></div>
+<div class="card"><div class="label">LAST UPDATE</div><div class="value" id="updated">--</div></div>
+</div>
+<div class="card" style="margin-top:18px;overflow-x:auto">
+<h3>LIVE SOLANA SCANNER</h3>
+<p class="small">Ranked using trading activity, liquidity and short-term volume.</p>
+<button onclick="scan()">REFRESH SCANNER</button>
+<table>
+<thead><tr>
+<th>TOKEN</th><th>PRICE</th><th>5M VOLUME</th><th>LIQUIDITY</th><th>5M TRADES</th><th>SCORE</th><th>SIGNAL</th>
+</tr></thead>
+<tbody id="coins">
+<tr><td colspan="7">Loading market data...</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">Signals are experimental indicators, not financial advice. High scores do not guarantee profits. Always verify token contracts, liquidity and price action independently.</p>
+</main>
+<script>
+const API="https://api.dexscreener.com";
+const fmt=n=>n>=1e6?"$"+(n/1e6).toFixed(2)+"M":n>=1000?"$"+(n/1000).toFixed(1)+"K":"$"+Number(n||0).toFixed(2);
+const price=n=>Number(n)<0.0001?Number(n).toExponential(2):Number(n).toFixed(6);
+
+async function scan(){
+const status=document.getElementById("status");
+status.textContent="Scanning Solana markets...";
+try{
+const response=await fetch(API+"/token-profiles/latest/v1");
+if(!response.ok)throw Error("API unavailable");
+const profiles=await response.json();
+const tokens=profiles.filter(t=>t.chainId==="solana").slice(0,40);
+const addresses=tokens.map(t=>t.tokenAddress);
+const pairs=[];
+for(let i=0;i<addresses.length;i+=25){
+const r=await fetch(API+"/tokens/v1/solana/"+addresses.slice(i,i+25).join(","));
+if(r.ok)pairs.push(...await r.json());
+}
+const best=new Map();
+for(const p of pairs){
+if(!p.baseToken||!p.liquidity)continue;
+const old=best.get(p.baseToken.address);
+if(!old||Number(p.liquidity.usd)>Number(old.liquidity.usd))best.set(p.baseToken.address,p);
+}
+const data=[...best.values()].map(p=>{
+const v=Number(p.volume?.m5||0);
+const buys=Number(p.txns?.m5?.buys||0);
+const sells=Number(p.txns?.m5?.sells||0);
+const liq=Number(p.liquidity?.usd||0);
+const total=buys+sells;
+const buyRatio=total?buys/total:0;
+const score=Math.min(100,Math.round(
+Math.min(v/1000,30)+
+Math.min(total/3,25)+
+Math.min(liq/1000,25)+
+buyRatio*20
+));
+let signal="WATCH";
+if(liq<10000||total<5)signal="AVOID";
+else if(score>=70&&buyRatio>.60)signal="BUY WATCH";
+return {p,v,buys,sells,liq,score,signal};
+}).sort((a,b)=>b.score-a.score);
+document.getElementById("count").textContent=data.length;
+document.getElementById("momentum").textContent=data.filter(x=>x.score>=70).length;
+document.getElementById("updated").textContent=new Date().toLocaleTimeString();
+document.getElementById("coins").innerHTML=data.map(x=>{
+const p=x.p;
+const cls=x.signal==="BUY WATCH"?"green":x.signal==="AVOID"?"red":"yellow";
+return `<tr>
+<td><b>${escapeHTML(p.baseToken.symbol)}</b><br><span class="small">${escapeHTML(p.baseToken.name)}</span></td>
+<td>${price(p.priceUsd)}</td>
+<td>${fmt(x.v)}</td>
+<td>${fmt(x.liq)}</td>
+<td>${x.buys+x.sells}</td>
+<td>${x.score}/100</td>
+<td class="${cls}"><b>${x.signal}</b></td>
+</tr>`;
+}).join("")||"<tr><td colspan='7'>No qualifying tokens found.</td></tr>";
+status.textContent="Connected · Market data refreshed";
+}catch(e){
+status.textContent="Market data error: "+e.message;
+}
+}
+function escapeHTML(s){
+return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+scan();
+setInterval(scan,30000);
+</script>
+</body>
+</html>
